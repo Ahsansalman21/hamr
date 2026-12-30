@@ -13,7 +13,7 @@ const SETTLE_SECONDS = 2.5;
 const PERSONAL_SPACE = 0.62;
 
 export interface SimulationOptions {
-  /** How occupants choose routes. `shortest` is the evaluation baseline. */
+  /** How occupants choose routes. `shortest` and `fixed` are evaluation baselines. */
   strategy?: Strategy;
   /** Seed for varied walking speed, reaction time and hazard pace. Null runs the scripted scenario. */
   seed?: number | null;

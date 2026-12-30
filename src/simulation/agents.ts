@@ -14,10 +14,11 @@ export type AgentState =
   | 'Taking protective action' | 'Assistance required' | 'Evacuated';
 
 /**
- * `utility` weighs safety, distance and congestion. `shortest` is the evaluation
- * baseline: it takes the shortest unblocked route and replans only when blocked.
+ * `utility` weighs safety, distance and congestion. The other two are evaluation
+ * baselines. `shortest` takes the shortest unblocked route and replans only when
+ * blocked. `fixed` commits to its shortest planned route and never replans.
  */
-export type Strategy = 'utility' | 'shortest';
+export type Strategy = 'utility' | 'shortest' | 'fixed';
 
 export interface Candidate {
   /** Stable key: A or B for planned routes, A-alt or B-alt for A* detours. */
@@ -231,8 +232,8 @@ export class Agent {
         return false;
       }
     }
-    // The baseline ignores hazard levels and never reconsiders an open route.
-    if (this.strategy === 'shortest') return true;
+    // Baselines ignore hazard levels and never reconsider an open route.
+    if (this.strategy !== 'utility') return true;
     let risen: { zone: string; before: number; now: number } | null = null;
     for (const id of this.remainingEdges) {
       const now = edgeHazard(id, hazards.level);
@@ -261,6 +262,12 @@ export class Agent {
     return [ahead, back];
   }
 
+  /** Exits this occupant considers. The fixed baseline only knows its shortest planned route. */
+  private get sides(): Side[] {
+    if (this.strategy !== 'fixed') return ['A', 'B'];
+    return [[...BASELINE_ROUTES[this.start]].sort((a, b) => a.distance - b.distance)[0].side];
+  }
+
   /** Build candidates, reject infeasible ones, score the rest and choose. */
   evaluate(world: World, cause: 'initial' | 'triggered' | 'periodic') {
     const { hazards, time } = world;
@@ -283,7 +290,7 @@ export class Agent {
     };
 
     const candidates: Candidate[] = [];
-    for (const side of ['A', 'B'] as Side[]) {
+    for (const side of this.sides) {
       const baseline = this.from === this.start && !this.to
         ? BASELINE_ROUTES[this.start].find((r) => r.side === side) : undefined;
       const path = baseline
@@ -295,10 +302,10 @@ export class Agent {
       if (blockedEdge) c.rejected = hazards.blocked.get(blockedEdge)!;
       candidates.push(c);
     }
-    for (const planned of candidates.filter((c) => c.rejected)) {
+    for (const planned of this.strategy === 'fixed' ? [] : candidates.filter((c) => c.rejected)) {
       const detour = findPath(anchors, SAFE_NODE[planned.exit], {
         avoid: hazards.isBlocked,
-        weight: this.strategy === 'shortest' ? undefined : (e) => 1 + 2 * Math.max(...EDGES[e].zones.map(hazards.level)),
+        weight: this.strategy !== 'utility' ? undefined : (e) => 1 + 2 * Math.max(...EDGES[e].zones.map(hazards.level)),
       });
       if (detour) candidates.push(build(`${planned.exit}-alt`, `Route ${planned.exit}2`, planned.exit, detour));
     }
@@ -311,7 +318,7 @@ export class Agent {
       const congestion = congestionScore(c.edges, (e) => world.load(e, this.id));
       c.scores = { safety, distance, congestion, utility: combineUtility(safety, distance, congestion) };
     }
-    feasible.sort(this.strategy === 'shortest'
+    feasible.sort(this.strategy !== 'utility'
       ? (a, b) => a.distance - b.distance
       : (a, b) => b.scores!.utility - a.scores!.utility);
     this.candidates = candidates;
@@ -347,7 +354,7 @@ export class Agent {
       if (keep) {
         this.say(time, `${choice.label} kept: ${best.label} leads by only ${pct(best.scores!.utility - choice.scores!.utility)}`);
       } else {
-        this.say(time, `${choice.label} ${changed ? 'selected' : 'kept'}: ${this.strategy === 'shortest' ? 'shortest open route' : explainChoice(choice, feasible)}`, 'good');
+        this.say(time, `${choice.label} ${changed ? 'selected' : 'kept'}: ${this.strategy !== 'utility' ? 'shortest open route' : explainChoice(choice, feasible)}`, 'good');
       }
       if (changed) {
         this.say(time, `Moving toward ${choice.staircase && this.floor === 2 ? `Staircase ${choice.staircase}` : `Exit ${choice.exit}`}`);
