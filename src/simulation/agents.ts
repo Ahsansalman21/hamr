@@ -13,6 +13,12 @@ export type AgentState =
   | 'Idle' | 'Observing' | 'Evaluating' | 'Evacuating' | 'Rerouting'
   | 'Taking protective action' | 'Assistance required' | 'Evacuated';
 
+/**
+ * `utility` weighs safety, distance and congestion. `shortest` is the evaluation
+ * baseline: it takes the shortest unblocked route and replans only when blocked.
+ */
+export type Strategy = 'utility' | 'shortest';
+
 export interface Candidate {
   /** Stable key: A or B for planned routes, A-alt or B-alt for A* detours. */
   key: string;
@@ -65,6 +71,8 @@ export class Agent {
   log: LogEntry[] = [];
   recalculations = 0;
   routeChanges = 0;
+  /** Seconds spent slowed down behind another occupant. */
+  queuedSeconds = 0;
   evacuatedAt: number | null = null;
   exitUsed: Side | null = null;
 
@@ -84,7 +92,7 @@ export class Agent {
   private knownHazards = new Set<string>();
   private slot: Point | null = null;
 
-  constructor(spec: OccupantSpec) {
+  constructor(spec: OccupantSpec, readonly strategy: Strategy = 'utility') {
     this.id = spec.id;
     this.start = spec.start;
     this.speed = spec.speed;
@@ -223,6 +231,8 @@ export class Agent {
         return false;
       }
     }
+    // The baseline ignores hazard levels and never reconsiders an open route.
+    if (this.strategy === 'shortest') return true;
     let risen: { zone: string; before: number; now: number } | null = null;
     for (const id of this.remainingEdges) {
       const now = edgeHazard(id, hazards.level);
@@ -287,7 +297,8 @@ export class Agent {
     }
     for (const planned of candidates.filter((c) => c.rejected)) {
       const detour = findPath(anchors, SAFE_NODE[planned.exit], {
-        avoid: hazards.isBlocked, weight: (e) => 1 + 2 * Math.max(...EDGES[e].zones.map(hazards.level)),
+        avoid: hazards.isBlocked,
+        weight: this.strategy === 'shortest' ? undefined : (e) => 1 + 2 * Math.max(...EDGES[e].zones.map(hazards.level)),
       });
       if (detour) candidates.push(build(`${planned.exit}-alt`, `Route ${planned.exit}2`, planned.exit, detour));
     }
@@ -300,7 +311,9 @@ export class Agent {
       const congestion = congestionScore(c.edges, (e) => world.load(e, this.id));
       c.scores = { safety, distance, congestion, utility: combineUtility(safety, distance, congestion) };
     }
-    feasible.sort((a, b) => b.scores!.utility - a.scores!.utility);
+    feasible.sort(this.strategy === 'shortest'
+      ? (a, b) => a.distance - b.distance
+      : (a, b) => b.scores!.utility - a.scores!.utility);
     this.candidates = candidates;
 
     const previous = this.selected;
@@ -326,15 +339,15 @@ export class Agent {
     }
 
     const incumbent = feasible.find((c) => c.key === previous);
-    const keep = incumbent && incumbent !== best && best.scores!.utility - incumbent.scores!.utility < SWITCH_MARGIN;
-    const choice = keep ? incumbent : best;
+    const keep = this.strategy === 'utility' && incumbent && incumbent !== best && best.scores!.utility - incumbent.scores!.utility < SWITCH_MARGIN;
+    const choice = keep ? incumbent! : best;
     const changed = choice.key !== previous;
     if (loud || changed) {
       report();
       if (keep) {
         this.say(time, `${choice.label} kept: ${best.label} leads by only ${pct(best.scores!.utility - choice.scores!.utility)}`);
       } else {
-        this.say(time, `${choice.label} ${changed ? 'selected' : 'kept'}: ${explainChoice(choice, feasible)}`, 'good');
+        this.say(time, `${choice.label} ${changed ? 'selected' : 'kept'}: ${this.strategy === 'shortest' ? 'shortest open route' : explainChoice(choice, feasible)}`, 'good');
       }
       if (changed) {
         this.say(time, `Moving toward ${choice.staircase && this.floor === 2 ? `Staircase ${choice.staircase}` : `Exit ${choice.exit}`}`);

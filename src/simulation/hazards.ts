@@ -77,7 +77,8 @@ export class HazardModel {
   shaking = false;
   private ignited = new Map<string, number>();
 
-  constructor(readonly scenario: ScenarioId) {
+  /** `pace` speeds up or slows down hazard development. Shaking always lasts the same time. */
+  constructor(readonly scenario: ScenarioId, readonly pace = 1) {
     for (const r of ROOMS) this.zones[r.id] = { fire: 0, smoke: 0, damage: 0 };
   }
 
@@ -121,7 +122,7 @@ export class HazardModel {
     for (const [zone, rate] of this.ignited) {
       const z = this.zones[zone];
       const before = z.fire;
-      z.fire = Math.min(1, z.fire + rate * dt);
+      z.fire = Math.min(1, z.fire + rate * this.pace * dt);
       z.smoke = Math.max(z.smoke, Math.min(1, z.fire * 1.15));
       if (before < FIRE_BLOCK_LEVEL && z.fire >= FIRE_BLOCK_LEVEL) {
         const edges = Object.values(EDGES).filter((e) => e.core.includes(zone)).map((e) => e.id);
@@ -133,7 +134,7 @@ export class HazardModel {
     for (const [a, b] of LINKS) {
       const diff = this.zones[a].smoke - this.zones[b].smoke;
       const to = diff > 0 ? b : a;
-      if (!OUTDOOR.has(to)) inflow[to] = (inflow[to] ?? 0) + Math.abs(diff) * SMOKE_RATE * dt;
+      if (!OUTDOOR.has(to)) inflow[to] = (inflow[to] ?? 0) + Math.abs(diff) * SMOKE_RATE * this.pace * dt;
     }
     for (const [zone, amount] of Object.entries(inflow)) {
       const z = this.zones[zone];
@@ -149,7 +150,7 @@ export class HazardModel {
       events.push({ time, text: 'Shaking has stopped', blocked: [] });
     }
     for (const d of DEBRIS) {
-      if (time < d.at || this.debris.includes(d)) continue;
+      if (time < d.at / this.pace || this.debris.includes(d)) continue;
       this.debris.push(d);
       for (const [zone, damage] of Object.entries(DAMAGE[d.id])) {
         this.zones[zone].damage = Math.max(this.zones[zone].damage, damage);

@@ -1,7 +1,8 @@
 import { OCCUPANTS, type Side } from '../world/building';
-import { Agent, type World } from './agents';
+import { Agent, type Strategy, type World } from './agents';
 import { HazardModel, type HazardEvent, type ScenarioId } from './hazards';
 import { createIndicators, updateIndicators, type Indicator } from './lighting';
+import { createVariation } from './variation';
 
 export type Status = 'ready' | 'running' | 'paused' | 'finished';
 
@@ -10,6 +11,13 @@ export const STEP = 1 / 30;
 const LIGHTING_PERIOD = 0.25;
 const SETTLE_SECONDS = 2.5;
 const PERSONAL_SPACE = 0.62;
+
+export interface SimulationOptions {
+  /** How occupants choose routes. `shortest` is the evaluation baseline. */
+  strategy?: Strategy;
+  /** Seed for varied walking speed, reaction time and hazard pace. Null runs the scripted scenario. */
+  seed?: number | null;
+}
 
 export interface Results {
   total: number;
@@ -23,6 +31,8 @@ export interface Results {
 
 export class Simulation {
   scenario: ScenarioId;
+  readonly strategy: Strategy;
+  readonly seed: number | null;
   status: Status = 'ready';
   time = 0;
   agents: Agent[] = [];
@@ -36,8 +46,10 @@ export class Simulation {
   private settledAt: number | null = null;
   private leftover = 0;
 
-  constructor(scenario: ScenarioId = 'fire') {
+  constructor(scenario: ScenarioId = 'fire', options: SimulationOptions = {}) {
     this.scenario = scenario;
+    this.strategy = options.strategy ?? 'utility';
+    this.seed = options.seed ?? null;
     this.reset();
   }
 
@@ -45,8 +57,9 @@ export class Simulation {
     this.scenario = scenario;
     this.status = 'ready';
     this.time = 0;
-    this.agents = OCCUPANTS.map((o) => new Agent(o));
-    this.hazards = new HazardModel(scenario);
+    const variation = createVariation(OCCUPANTS, this.seed);
+    this.agents = variation.occupants.map((o) => new Agent(o, this.strategy));
+    this.hazards = new HazardModel(scenario, variation.pace);
     this.indicators = createIndicators();
     this.events = [];
     this.lightsAt = 0;
@@ -86,7 +99,9 @@ export class Simulation {
     const world = this.world();
     for (const agent of this.agents) {
       const before = agent.state;
-      agent.update(world, STEP, this.queueFactor(agent));
+      const queue = this.queueFactor(agent);
+      if (queue < 1 && before === 'Evacuating') agent.queuedSeconds += STEP;
+      agent.update(world, STEP, queue);
       if (before !== 'Evacuated' && agent.state === 'Evacuated') {
         agent.assignSlot(this.agents.filter((a) => a !== agent && a.exitUsed === agent.exitUsed).length);
       }
