@@ -1,0 +1,326 @@
+{
+ "input": {
+  "scenario": "fire",
+  "strategy": "fixed",
+  "seed": null
+ },
+ "results": {
+  "total": 10,
+  "evacuated": 7,
+  "assistance": 3,
+  "evacuationTime": 37.17,
+  "recalculations": 3,
+  "routeChanges": 0,
+  "exits": {
+   "A": 5,
+   "B": 2
+  }
+ },
+ "events": [
+  {
+   "time": 0,
+   "text": "Fire detected in Apt B living room, F1"
+  },
+  {
+   "time": 6.93,
+   "text": "Apt B living room, F1 impassable due to fire"
+  },
+  {
+   "time": 11.5,
+   "text": "Fire spread to Staircase B, F1"
+  },
+  {
+   "time": 12.4,
+   "text": "Fire spread to East corridor, F1"
+  },
+  {
+   "time": 15.13,
+   "text": "Fire spread to Apt B hallway, F1"
+  },
+  {
+   "time": 15.63,
+   "text": "Staircase B, F1 impassable due to fire"
+  },
+  {
+   "time": 16.93,
+   "text": "East corridor, F1 impassable due to fire"
+  },
+  {
+   "time": 18.77,
+   "text": "Fire spread to Exit lobby B, F1"
+  },
+  {
+   "time": 23.43,
+   "text": "Apt B hallway, F1 impassable due to fire"
+  },
+  {
+   "time": 25.9,
+   "text": "Exit lobby B, F1 impassable due to fire"
+  }
+ ],
+ "occupants": [
+  {
+   "id": "A01",
+   "start": "F1-A-bed",
+   "speed": 1.32,
+   "state": "Evacuated",
+   "exit": "B",
+   "evacuatedAt": 25.03,
+   "routeChanges": 0,
+   "log": [
+    "0.0s Fire detected in Apt B living room, F1",
+    "2.4s Retrieved 2 baseline evacuation routes",
+    "3.0s Route B utility: 0.96",
+    "3.0s Route B selected: shortest open route",
+    "3.0s Moving toward Exit B",
+    "4.8s Entered Apt A hallway, F1",
+    "9.6s Entered Central corridor, F1",
+    "9.6s Smoke observed in Apt B hallway, F1, level 0.19",
+    "12.5s Smoke observed in Central corridor, F1, level 0.08",
+    "12.5s Entered East corridor, F1",
+    "13.1s Fire observed in East corridor, F1, level 0.08",
+    "15.4s Smoke observed in Exit lobby B, F1, level 0.08",
+    "17.5s Entered Exit lobby B, F1",
+    "19.9s Fire observed in Exit lobby B, F1, level 0.33",
+    "23.5s Entered Safe zone B, F1",
+    "25.0s Reached Safe zone B, evacuated"
+   ]
+  },
+  {
+   "id": "A02",
+   "start": "F1-A-living",
+   "speed": 1.25,
+   "state": "Assistance required",
+   "exit": null,
+   "evacuatedAt": null,
+   "routeChanges": 0,
+   "log": [
+    "0.0s Fire detected in Apt B living room, F1",
+    "1.8s Retrieved 2 baseline evacuation routes",
+    "2.4s Route B utility: 0.98",
+    "2.4s Route B selected: shortest open route",
+    "2.4s Moving toward Exit B",
+    "6.4s Entered Apt A hallway, F1",
+    "10.1s Entered Central corridor, F1",
+    "10.1s Smoke observed in Apt B hallway, F1, level 0.20",
+    "12.5s Smoke observed in Central corridor, F1, level 0.08",
+    "13.1s Fire observed in East corridor, F1, level 0.08",
+    "13.1s Entered East corridor, F1",
+    "15.4s Smoke observed in Exit lobby B, F1, level 0.08",
+    "16.9s Active route blocked: fire in East corridor, F1",
+    "17.4s Route B rejected: fire in East corridor, F1",
+    "17.4s No feasible route available, assistance required",
+    "19.9s Fire observed in Exit lobby B, F1, level 0.33"
+   ]
+  },
+  {
+   "id": "A03",
+   "start": "F1-A-kitchen",
+   "speed": 1.4,
+   "state": "Evacuated",
+   "exit": "B",
+   "evacuatedAt": 19.8,
+   "routeChanges": 0,
+   "log": [
+    "0.0s Fire detected in Apt B living room, F1",
+    "1.4s Retrieved 2 baseline evacuation routes",
+    "2.0s Route B utility: 1.00",
+    "2.0s Route B selected: shortest open route",
+    "2.0s Moving toward Exit B",
+    "4.2s Entered Apt A hallway, F1",
+    "6.3s Entered Central corridor, F1",
+    "6.3s Smoke observed in Apt B hallway, F1, level 0.10",
+    "9.0s Entered East corridor, F1",
+    "12.5s Smoke observed in Central corridor, F1, level 0.08",
+    "13.1s Fire observed in East corridor, F1, level 0.08",
+    "13.3s Entered Exit lobby B, F1",
+    "15.4s Smoke observed in Exit lobby B, F1, level 0.08",
+    "18.4s Entered Safe zone B, F1",
+    "19.8s Reached Safe zone B, evacuated"
+   ]
+  },
+  {
+   "id": "A04",
+   "start": "F1-B-bed",
+   "speed": 1.36,
+   "state": "Evacuated",
+   "exit": "A",
+   "evacuatedAt": 22.57,
+   "routeChanges": 0,
+   "log": [
+    "0.0s Fire detected in Apt B living room, F1",
+    "1.6s Retrieved 2 baseline evacuation routes",
+    "2.2s Route A utility: 0.97",
+    "2.2s Route A selected: shortest open route",
+    "2.2s Moving toward Exit A",
+    "4.0s Entered Apt B hallway, F1",
+    "4.0s Fire observed in Apt B living room, F1, level 0.34",
+    "5.4s Smoke observed in Apt B hallway, F1, level 0.08",
+    "8.8s Entered Central corridor, F1",
+    "11.5s Entered West corridor, F1",
+    "12.5s Smoke observed in Central corridor, F1, level 0.08",
+    "16.0s Entered Exit lobby A, F1",
+    "19.3s Smoke observed in West corridor, F1, level 0.08",
+    "21.0s Entered Safe zone A, F1",
+    "22.6s Reached Safe zone A, evacuated"
+   ]
+  },
+  {
+   "id": "A05",
+   "start": "F1-B-kitchen",
+   "speed": 1.22,
+   "state": "Evacuated",
+   "exit": "A",
+   "evacuatedAt": 22.1,
+   "routeChanges": 0,
+   "log": [
+    "0.0s Fire detected in Apt B living room, F1",
+    "1.2s Retrieved 2 baseline evacuation routes",
+    "1.8s Route A utility: 0.99",
+    "1.8s Route A selected: shortest open route",
+    "1.8s Moving toward Exit A",
+    "4.3s Entered Apt B hallway, F1",
+    "4.3s Fire observed in Apt B living room, F1, level 0.36",
+    "5.4s Smoke observed in Apt B hallway, F1, level 0.08",
+    "6.8s Entered Central corridor, F1",
+    "9.9s Entered West corridor, F1",
+    "12.5s Smoke observed in Central corridor, F1, level 0.08",
+    "14.9s Entered Exit lobby A, F1",
+    "19.3s Smoke observed in West corridor, F1, level 0.08",
+    "20.5s Entered Safe zone A, F1",
+    "22.1s Reached Safe zone A, evacuated"
+   ]
+  },
+  {
+   "id": "A06",
+   "start": "F2-A-bed",
+   "speed": 1.28,
+   "state": "Assistance required",
+   "exit": null,
+   "evacuatedAt": null,
+   "routeChanges": 0,
+   "log": [
+    "0.0s Fire detected in Apt B living room, F1",
+    "2.8s Retrieved 2 baseline evacuation routes",
+    "3.4s Route B utility: 0.97",
+    "3.4s Route B selected: shortest open route",
+    "3.4s Moving toward Staircase B",
+    "5.3s Entered Apt A hallway, F2",
+    "10.2s Entered Central corridor, F2",
+    "13.1s Entered East corridor, F2",
+    "15.6s Active route blocked: fire in Staircase B, F1",
+    "16.1s Route B rejected: fire in Staircase B, F1",
+    "16.1s No feasible route available, assistance required",
+    "22.3s Smoke observed in Stair landing B, F2, level 0.08",
+    "30.1s Smoke observed in East corridor, F2, level 0.08",
+    "38.8s Smoke observed in Central corridor, F2, level 0.08"
+   ]
+  },
+  {
+   "id": "A07",
+   "start": "F2-A-living-2",
+   "speed": 1.38,
+   "state": "Assistance required",
+   "exit": null,
+   "evacuatedAt": null,
+   "routeChanges": 0,
+   "log": [
+    "0.0s Fire detected in Apt B living room, F1",
+    "2.2s Retrieved 2 baseline evacuation routes",
+    "2.8s Route B utility: 0.99",
+    "2.8s Route B selected: shortest open route",
+    "2.8s Moving toward Staircase B",
+    "5.1s Entered Apt A hallway, F2",
+    "8.4s Entered Central corridor, F2",
+    "11.1s Entered East corridor, F2",
+    "15.4s Entered Stair landing B, F2",
+    "15.6s Active route blocked: fire in Staircase B, F1",
+    "16.1s Route B rejected: fire in Staircase B, F1",
+    "16.1s No feasible route available, assistance required",
+    "22.3s Smoke observed in Stair landing B, F2, level 0.08",
+    "30.1s Smoke observed in East corridor, F2, level 0.08"
+   ]
+  },
+  {
+   "id": "A08",
+   "start": "F2-B-bed",
+   "speed": 1.18,
+   "state": "Evacuated",
+   "exit": "A",
+   "evacuatedAt": 37.17,
+   "routeChanges": 0,
+   "log": [
+    "0.0s Fire detected in Apt B living room, F1",
+    "3.0s Retrieved 2 baseline evacuation routes",
+    "3.7s Route A utility: 0.95",
+    "3.7s Route A selected: shortest open route",
+    "3.7s Moving toward Staircase A",
+    "5.7s Entered Apt B hallway, F2",
+    "11.0s Entered Central corridor, F2",
+    "14.1s Entered West corridor, F2",
+    "19.2s Entered Stair landing A, F2",
+    "21.0s Entered Staircase A, F2",
+    "26.9s Smoke observed in Exit lobby A, F1, level 0.08",
+    "29.9s Reached Floor 01 by Staircase A",
+    "29.9s Entered Exit lobby A, F1",
+    "29.9s Smoke observed in West corridor, F1, level 0.30",
+    "35.5s Entered Safe zone A, F1",
+    "37.2s Reached Safe zone A, evacuated"
+   ]
+  },
+  {
+   "id": "A09",
+   "start": "F2-B-living",
+   "speed": 1.34,
+   "state": "Evacuated",
+   "exit": "A",
+   "evacuatedAt": 32.83,
+   "routeChanges": 0,
+   "log": [
+    "0.0s Fire detected in Apt B living room, F1",
+    "2.0s Retrieved 2 baseline evacuation routes",
+    "2.6s Route A utility: 0.99",
+    "2.6s Route A selected: shortest open route",
+    "2.6s Moving toward Staircase A",
+    "6.3s Entered Apt B hallway, F2",
+    "9.7s Entered Central corridor, F2",
+    "12.4s Entered West corridor, F2",
+    "16.9s Entered Stair landing A, F2",
+    "18.5s Entered Staircase A, F2",
+    "26.4s Reached Floor 01 by Staircase A",
+    "26.4s Entered Exit lobby A, F1",
+    "26.4s Smoke observed in West corridor, F1, level 0.22",
+    "26.9s Smoke observed in Exit lobby A, F1, level 0.08",
+    "31.3s Entered Safe zone A, F1",
+    "32.8s Reached Safe zone A, evacuated"
+   ]
+  },
+  {
+   "id": "A10",
+   "start": "F2-B-kitchen",
+   "speed": 1.26,
+   "state": "Evacuated",
+   "exit": "A",
+   "evacuatedAt": 32.37,
+   "routeChanges": 0,
+   "log": [
+    "0.0s Fire detected in Apt B living room, F1",
+    "2.6s Retrieved 2 baseline evacuation routes",
+    "3.2s Route A utility: 0.97",
+    "3.2s Route A selected: shortest open route",
+    "3.2s Moving toward Staircase A",
+    "5.6s Entered Apt B hallway, F2",
+    "8.0s Entered Central corridor, F2",
+    "10.9s Entered West corridor, F2",
+    "15.7s Entered Stair landing A, F2",
+    "17.4s Entered Staircase A, F2",
+    "25.7s Reached Floor 01 by Staircase A",
+    "25.7s Entered Exit lobby A, F1",
+    "25.7s Smoke observed in West corridor, F1, level 0.21",
+    "26.9s Smoke observed in Exit lobby A, F1, level 0.08",
+    "30.8s Entered Safe zone A, F1",
+    "32.4s Reached Safe zone A, evacuated"
+   ]
+  }
+ ]
+}
