@@ -8,6 +8,21 @@ HAMR simulates ten occupants evacuating a two-storey residential building during
 
 > **Educational simulation only.** Fire growth, smoke, earthquake damage and route safety values are simplified synthetic models. They are not validated engineering predictions, and HAMR must not be used as real-world emergency guidance.
 
+## Problem
+
+In an emergency, the nearest exit is not always the safest, and a planned route can become blocked while people are on it. HAMR explores how agents can choose and change evacuation routes as conditions change, and tests that against shortest-path-only routing.
+
+## Features
+
+- Ten independent occupants with local observations, route scores and decision logs
+- A* routing, with replanning when a route is blocked or becomes hazardous
+- Fire, smoke and earthquake debris that change which routes are open
+- Directional emergency lighting that follows the current safe routes
+- Follow camera, floor switching, playback speeds and a results summary
+- Repeatable evaluation against two baselines
+
+**Stack:** React, TypeScript, Vite, HTML Canvas and Vitest. `package.json` and `package-lock.json` list every dependency, the equivalent of `requirements.txt`. No environment variables are needed.
+
 ## Run it
 
 Requires Node.js 20.19 or newer.
@@ -18,6 +33,8 @@ npm run dev        # development server, http://localhost:5173
 npm test           # simulation tests
 npm run build      # type check and production build into dist/
 npm run preview    # serve the production build
+npm run evaluate   # compare with the shortest-path baselines
+npm run simulate -- --scenario fire --seed 7   # one run, printed as JSON
 ```
 
 ## Using the simulator
@@ -81,11 +98,26 @@ Green follows the majority of occupants routed through that point. If there are 
 
 ## Scenarios
 
-Both are deterministic, so every replay is identical.
+Both are deterministic in the app, so every replay is identical. The evaluation can vary them with a seed.
 
 **Fire.** Fire starts in the Apartment B living room on floor 1. It spreads to Staircase B, the east corridor, the Apartment B hallway and Exit lobby B. Smoke moves between connected rooms. A zone is impassable once its fire level reaches 0.50.
 
 **Earthquake.** Occupants take protective action during 7 seconds of shaking. Falling debris blocks Staircase A and the Apartment B living room doorway on floor 2. A delayed ceiling fall blocks the east corridor on floor 1 at 13.5 seconds, after evacuation has begun.
+
+## Evaluation
+
+Mean over 30 seeded runs, with the same seeds for each strategy:
+
+| | HAMR utility | Shortest path, replans if blocked | Shortest path only |
+| --- | --- | --- | --- |
+| Fire: evacuated of 10 | 10.00 | 10.00 | 6.70 |
+| Fire: total evacuation time | 47.15 s | 47.36 s | 39.91 s* |
+| Earthquake: evacuated of 10 | 9.00 | 9.00 | 4.00 |
+| Earthquake: total evacuation time | 47.94 s | 47.94 s | 44.17 s* |
+
+*Shorter only because fewer people got out.
+
+Replanning made the difference. Utility scoring showed no clear gain over a shortest-path router that can also replan. The [evaluation notes](evaluation/README.md) explain why, and the [full results](evaluation/RESULTS.md) include congestion and hazard exposure.
 
 ## Structure
 
@@ -99,11 +131,16 @@ src/
                 navigation.ts A* search
                 hazards.ts    fire, smoke, debris
                 lighting.ts   directional signs
+                variation.ts  optional seeded variation
   rendering/    floorplan.ts  static architecture
                 renderer.ts   hazards, routes, lights, occupants
                 camera.ts     overview and follow modes
   components/   dashboard panels
-tests/          world, utility and simulation tests
+evaluation/     metrics, method and results
+scripts/        command-line simulation and evaluation
+samples/        example inputs and outputs
+docs/           architecture and course concepts
+tests/          world, utility, simulation and baseline tests
 ```
 
 Rendering and navigation read the same building model. Rendering uses `requestAnimationFrame` and interpolates between simulation steps, so playback speed does not affect results.
@@ -116,3 +153,20 @@ Rendering and navigation read the same building model. Rendering uses `requestAn
 - Walking speeds, reaction times, hazard rates and utility weights are illustrative values, not calibrated ones.
 - There is one fixed building, ten occupants and two scenarios.
 - Occupants walk along graph edges. Crowding is modelled by queueing and by the congestion score, not by physical collisions.
+
+## Documents
+
+| Document | Contents |
+| --- | --- |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Component, state and decision diagrams |
+| [docs/COURSE_CONCEPTS.md](docs/COURSE_CONCEPTS.md) | PEAS, A* and utility, mapped to code and tests |
+| [FLOW.md](FLOW.md) | Data flow from scenario to screen |
+| [DECISIONS.md](DECISIONS.md) | Technical decisions and trade-offs |
+| [AI_USAGE.md](AI_USAGE.md) | How AI tools were used and checked |
+| [REFLECTION.md](REFLECTION.md) | Challenges, limitations and future work |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Team responsibilities and workflow |
+| [AGENTS.md](AGENTS.md) | Rules for AI coding agents |
+
+## Team
+
+Ahsan Salman (F2024376264), Mahnoor Sajjad (F2024376283) and Hijab Fatima (F2024376282). CC371 Artificial Intelligence, University of Management and Technology.
