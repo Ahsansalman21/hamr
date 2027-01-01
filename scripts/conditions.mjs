@@ -36,6 +36,12 @@ ${table(outcome)}
 Approximate 95% intervals. An interval containing 0 means no clear difference. With ${CASES.length * 4} comparisons, one or two could appear clear by chance.
 
 ${table(difference)}
+
+## What to keep in mind
+
+- **Delayed reports** delay only the news that a route is *blocked*. HAMR still scores routes from live hazard levels across the building, which the shortest-path baseline does not use. So this row shows the value of having and using hazard readings. If those readings were delayed too, the advantage would probably shrink.
+- **Upper floor start** cuts off occupants who begin near the fire, whichever router they use.
+- **One person per staircase** makes the wait for the stairs the bottleneck, so the choice of route matters little.
 `;
 await writeFile(new URL('../evaluation/CONDITIONS.md', import.meta.url), md);
 console.log(md);

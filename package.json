@@ -13,6 +13,7 @@
     "evaluate": "node scripts/evaluate.mjs",
     "evaluate:conditions": "node scripts/conditions.mjs",
     "evaluate:search": "node scripts/search.mjs",
+    "evaluate:weights": "node scripts/weights.mjs",
     "simulate": "node scripts/simulate.mjs"
   },
   "dependencies": {

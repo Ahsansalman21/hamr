@@ -27,3 +27,9 @@ Approximate 95% intervals. An interval containing 0 means no clear difference. W
 | Earthquake, standard | 0.00 (0.00 to 0.00) | 0.00 (0.00 to 0.00) | 0.00 (0.00 to 0.01) | 0.63 (-1.15 to 2.41) |
 | Earthquake, one person per staircase | 0.00 (0.00 to 0.00) | 0.00 (0.00 to 0.00) | 0.00 (0.00 to 0.01) | 0.63 (-1.15 to 2.41) |
 | Earthquake, reports delayed 10 s | 0.00 (0.00 to 0.00) | -0.37 (-0.46 to -0.28) | -0.03 (-0.04 to -0.03) | 0.32 (-1.34 to 1.97) |
+
+## What to keep in mind
+
+- **Delayed reports** delay only the news that a route is *blocked*. HAMR still scores routes from live hazard levels across the building, which the shortest-path baseline does not use. So this row shows the value of having and using hazard readings. If those readings were delayed too, the advantage would probably shrink.
+- **Upper floor start** cuts off occupants who begin near the fire, whichever router they use.
+- **One person per staircase** makes the wait for the stairs the bottleneck, so the choice of route matters little.

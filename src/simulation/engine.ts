@@ -2,6 +2,7 @@ import { OCCUPANTS, type Side } from '../world/building';
 import { Agent, type Strategy, type World } from './agents';
 import { HazardModel, type FireOrigin, type HazardEvent, type ScenarioId } from './hazards';
 import { createIndicators, updateIndicators, type Indicator } from './lighting';
+import { WEIGHTS, type Weights } from './utility';
 import { createVariation } from './variation';
 
 export type Status = 'ready' | 'running' | 'paused' | 'finished';
@@ -23,6 +24,8 @@ export interface SimulationOptions {
   stairCapacity?: number | null;
   /** Seconds before the controller's blockage reports arrive. Occupants nearby still see them at once. */
   reportDelay?: number;
+  /** Utility weights, for the sensitivity study. The app always uses the specified ones. */
+  weights?: Weights;
 }
 
 export interface Results {
@@ -46,6 +49,7 @@ export class Simulation {
   fireOrigin: FireOrigin;
   stairCapacity: number | null;
   reportDelay: number;
+  private weights: Weights;
   status: Status = 'ready';
   time = 0;
   agents: Agent[] = [];
@@ -66,6 +70,7 @@ export class Simulation {
     this.fireOrigin = options.fireOrigin ?? 'ground';
     this.stairCapacity = options.stairCapacity ?? null;
     this.reportDelay = options.reportDelay ?? 0;
+    this.weights = options.weights ?? WEIGHTS;
     this.reset();
   }
 
@@ -74,7 +79,7 @@ export class Simulation {
     this.status = 'ready';
     this.time = 0;
     const variation = createVariation(OCCUPANTS, this.seed);
-    this.agents = variation.occupants.map((o) => new Agent(o, this.strategy));
+    this.agents = variation.occupants.map((o) => new Agent(o, this.strategy, this.weights));
     this.hazards = new HazardModel(scenario, variation.pace, this.fireOrigin);
     this.indicators = createIndicators();
     this.events = [];
@@ -92,6 +97,7 @@ export class Simulation {
     if (options.fireOrigin !== undefined) this.fireOrigin = options.fireOrigin;
     if (options.stairCapacity !== undefined) this.stairCapacity = options.stairCapacity;
     if (options.reportDelay !== undefined) this.reportDelay = options.reportDelay;
+    if (options.weights !== undefined) this.weights = options.weights;
     this.reset();
   }
 

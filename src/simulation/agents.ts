@@ -6,7 +6,7 @@ import { BASELINE_ROUTES, plannedPath, travelTime } from '../world/routes';
 import type { HazardModel } from './hazards';
 import { edgeBetween, findPath, type Anchor, type PathResult } from './navigation';
 import {
-  SWITCH_MARGIN, WEIGHTS, combineUtility, congestionScore, distanceScore, edgeHazard, routeExposure, type UtilityScores,
+  SWITCH_MARGIN, WEIGHTS, combineUtility, congestionScore, distanceScore, edgeHazard, routeExposure, type UtilityScores, type Weights,
 } from './utility';
 
 export type AgentState =
@@ -103,7 +103,7 @@ export class Agent {
   private knownHazards = new Set<string>();
   private slot: Point | null = null;
 
-  constructor(spec: OccupantSpec, readonly strategy: Strategy = 'utility') {
+  constructor(spec: OccupantSpec, readonly strategy: Strategy = 'utility', readonly weights: Weights = WEIGHTS) {
     this.id = spec.id;
     this.start = spec.start;
     this.speed = spec.speed;
@@ -333,7 +333,7 @@ export class Agent {
       const safety = 1 - c.exposure;
       const distance = distanceScore(c.distance, shortest);
       const congestion = congestionScore(c.edges, (e) => world.load(e, this.id));
-      c.scores = { safety, distance, congestion, utility: combineUtility(safety, distance, congestion) };
+      c.scores = { safety, distance, congestion, utility: combineUtility(safety, distance, congestion, this.weights) };
     }
     feasible.sort(this.strategy !== 'utility'
       ? (a, b) => a.distance - b.distance
@@ -371,7 +371,7 @@ export class Agent {
       if (keep) {
         this.say(time, `${choice.label} kept: ${best.label} leads by only ${pct(best.scores!.utility - choice.scores!.utility)}`);
       } else {
-        this.say(time, `${choice.label} ${changed ? 'selected' : 'kept'}: ${this.strategy !== 'utility' ? 'shortest open route' : explainChoice(choice, feasible)}`, 'good');
+        this.say(time, `${choice.label} ${changed ? 'selected' : 'kept'}: ${this.strategy !== 'utility' ? 'shortest open route' : explainChoice(choice, feasible, this.weights)}`, 'good');
       }
       if (changed) {
         this.say(time, `Moving toward ${choice.staircase && this.floor === 2 ? `Staircase ${choice.staircase}` : `Exit ${choice.exit}`}`);
@@ -473,15 +473,15 @@ export class Agent {
 }
 
 /** State the weighted term that contributed most to the winning margin. */
-export function explainChoice(choice: Candidate, feasible: Candidate[]): string {
+export function explainChoice(choice: Candidate, feasible: Candidate[], weights: Weights = WEIGHTS): string {
   const rival = feasible.find((c) => c !== choice);
   if (!rival) return 'only feasible route';
   const a = choice.scores!;
   const b = rival.scores!;
   const gains = [
-    { reason: 'higher safety', gain: WEIGHTS.safety * (a.safety - b.safety) },
-    { reason: 'shorter distance', gain: WEIGHTS.distance * (a.distance - b.distance) },
-    { reason: 'lower congestion', gain: WEIGHTS.congestion * (a.congestion - b.congestion) },
+    { reason: 'higher safety', gain: weights.safety * (a.safety - b.safety) },
+    { reason: 'shorter distance', gain: weights.distance * (a.distance - b.distance) },
+    { reason: 'lower congestion', gain: weights.congestion * (a.congestion - b.congestion) },
   ].sort((x, y) => y.gain - x.gain);
   return gains[0].gain > 0.0005 ? `${gains[0].reason} (+${gains[0].gain.toFixed(3)})` : 'equal utility, first listed';
 }

@@ -14,6 +14,7 @@ describe('utility scoring', () => {
     expect(combineUtility(1, 1, 1)).toBeCloseTo(1);
     expect(combineUtility(0.8, 0.5, 0.25)).toBeCloseTo(0.6);
     expect(combineUtility(0, 0, 0)).toBe(0);
+    expect(combineUtility(0.8, 0.5, 0.25, { safety: 1, distance: 0, congestion: 0 })).toBeCloseTo(0.8);
   });
 
   it('scores a clear route as fully safe and lowers safety as hazard grows', () => {

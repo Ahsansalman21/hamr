@@ -2,6 +2,8 @@ import { EDGES } from '../world/building';
 
 export const WEIGHTS = { safety: 0.5, distance: 0.3, congestion: 0.2 } as const;
 
+export interface Weights { safety: number; distance: number; congestion: number }
+
 /** A new route must beat the current one by this much before an occupant switches. */
 export const SWITCH_MARGIN = 0.05;
 
@@ -12,8 +14,8 @@ export interface UtilityScores { safety: number; distance: number; congestion: n
 
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 
-export function combineUtility(safety: number, distance: number, congestion: number): number {
-  return WEIGHTS.safety * clamp01(safety) + WEIGHTS.distance * clamp01(distance) + WEIGHTS.congestion * clamp01(congestion);
+export function combineUtility(safety: number, distance: number, congestion: number, weights: Weights = WEIGHTS): number {
+  return weights.safety * clamp01(safety) + weights.distance * clamp01(distance) + weights.congestion * clamp01(congestion);
 }
 
 export function edgeHazard(edgeId: string, hazardOf: (zone: string) => number): number {
