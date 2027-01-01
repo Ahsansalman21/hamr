@@ -1,5 +1,5 @@
 import type { Strategy } from '../src/simulation/agents';
-import { STEP, Simulation } from '../src/simulation/engine';
+import { STEP, Simulation, type SimulationOptions } from '../src/simulation/engine';
 import type { ScenarioId } from '../src/simulation/hazards';
 import { ROOM_BY_ID } from '../src/world/building';
 
@@ -32,8 +32,8 @@ export interface RunMetrics {
 
 const LIMIT_SECONDS = 300;
 
-export function measure(scenario: ScenarioId, strategy: Strategy, seed: number | null): RunMetrics {
-  const sim = new Simulation(scenario, { strategy, seed });
+export function measure(scenario: ScenarioId, strategy: Strategy, seed: number | null, conditions: SimulationOptions = {}): RunMetrics {
+  const sim = new Simulation(scenario, { ...conditions, strategy, seed });
   sim.start();
   const blocked = new Set<string>();
   let blockages = 0;
