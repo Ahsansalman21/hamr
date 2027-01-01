@@ -1,7 +1,7 @@
 import type { RefObject } from 'react';
 import type { Strategy } from '../simulation/agents';
 import type { Simulation } from '../simulation/engine';
-import type { ScenarioId } from '../simulation/hazards';
+import type { FireOrigin, ScenarioId } from '../simulation/hazards';
 import { Icon, Logo } from './icons';
 
 const SCENARIOS: { id: ScenarioId; label: string; icon: 'fire' | 'quake' }[] = [
@@ -13,6 +13,11 @@ export const STRATEGIES: { id: Strategy; label: string }[] = [
   { id: 'utility', label: 'HAMR utility' },
   { id: 'shortest', label: 'Shortest path, can reroute' },
   { id: 'fixed', label: 'Shortest path, no rerouting' },
+];
+
+const FIRE_ORIGINS: { id: FireOrigin; label: string }[] = [
+  { id: 'ground', label: 'Floor 1, Apt B' },
+  { id: 'upper', label: 'Floor 2, Apt A' },
 ];
 
 function emergencyStatus(sim: Simulation): { text: string; tone: string } {
@@ -27,11 +32,12 @@ interface Props {
   scenarioRef: RefObject<HTMLDivElement | null>;
   onScenario: (s: ScenarioId) => void;
   onStrategy: (s: Strategy) => void;
+  onFireOrigin: (o: FireOrigin) => void;
   onToggle: () => void;
   onReset: () => void;
 }
 
-export function Header({ sim, scenarioRef, onScenario, onStrategy, onToggle, onReset }: Props) {
+export function Header({ sim, scenarioRef, onScenario, onStrategy, onFireOrigin, onToggle, onReset }: Props) {
   const status = emergencyStatus(sim);
   const label = { ready: 'Start simulation', running: 'Pause', paused: 'Resume', finished: 'Replay' }[sim.status];
   return (
@@ -51,6 +57,14 @@ export function Header({ sim, scenarioRef, onScenario, onStrategy, onToggle, onR
           </button>
         ))}
       </div>
+      {sim.scenario === 'fire' && (
+        <label className="field">
+          <span>Starts in</span>
+          <select value={sim.fireOrigin} onChange={(e) => onFireOrigin(e.target.value as FireOrigin)}>
+            {FIRE_ORIGINS.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
+          </select>
+        </label>
+      )}
       <label className="field">
         <span>Routing</span>
         <select value={sim.strategy} onChange={(e) => onStrategy(e.target.value as Strategy)}>

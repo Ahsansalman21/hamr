@@ -12,8 +12,9 @@ const input = {
   scenario: flag('scenario') ?? file.scenario ?? 'fire',
   strategy: flag('strategy') ?? file.strategy ?? 'utility',
   seed: seed === null ? null : Number(seed),
+  fireOrigin: flag('fireOrigin') ?? file.fireOrigin ?? 'ground',
 };
-const allowed = { scenario: ['fire', 'earthquake'], strategy: ['utility', 'shortest', 'fixed'] };
+const allowed = { scenario: ['fire', 'earthquake'], strategy: ['utility', 'shortest', 'fixed'], fireOrigin: ['ground', 'upper'] };
 for (const [key, values] of Object.entries(allowed)) {
   if (!values.includes(input[key])) { console.error(`${key} must be one of: ${values.join(', ')}`); process.exit(1); }
 }

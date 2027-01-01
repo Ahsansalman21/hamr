@@ -67,7 +67,8 @@ export default function App() {
   return (
     <div className="app">
       <Header sim={sim} scenarioRef={scenarioRef} onScenario={(s) => reset(s)}
-        onStrategy={(strategy) => reset(undefined, { strategy })} onToggle={toggle} onReset={() => reset()} />
+        onStrategy={(strategy) => reset(undefined, { strategy })}
+        onFireOrigin={(fireOrigin) => reset(undefined, { fireOrigin })} onToggle={toggle} onReset={() => reset()} />
       <main className="main">
         <Viewport sim={sim} camera={camera} selected={selected} speed={speed} onSelect={select}
           onFloor={setFloor} onFrame={onFrame} onCamera={refresh} />

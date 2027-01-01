@@ -45,6 +45,25 @@ describe('fire scenario', () => {
   });
 });
 
+describe('upper floor fire', () => {
+  it('blocks Staircase A, sends nobody down it afterwards and accounts for everyone', () => {
+    const sim = new Simulation('fire', { fireOrigin: 'upper' });
+    sim.start();
+    while (sim.status === 'running' && sim.time < 300) {
+      sim.step();
+      for (const a of sim.agents) {
+        if (a.state === 'Evacuating' && a.remainingEdges.slice(1).some(sim.hazards.isBlocked)) {
+          throw new Error(`${a.id} is walking a blocked route at ${sim.time}`);
+        }
+      }
+    }
+    expect(sim.status).toBe('finished');
+    expect(sim.hazards.isBlocked('F2-stair-A~F1-stair-A')).toBe(true);
+    expect(sim.results.evacuated + sim.results.assistance).toBe(10);
+    expect(sim.results.exits.B).toBeGreaterThan(0);
+  });
+});
+
 describe('earthquake scenario', () => {
   it('holds every occupant in protective action until shaking ends', () => {
     play('earthquake', (sim) => {

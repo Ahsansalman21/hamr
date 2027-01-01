@@ -13,14 +13,37 @@ export const FIRE_BLOCK_LEVEL = 0.5;
 
 export const SHAKE_DURATION = 7;
 
-/** Fire spreads from one zone to a connected one once the first burns hard enough. */
-const FIRE_ORIGIN = { zone: 'F1-B-living', level: 0.12, rate: 0.055 };
-const FIRE_SPREAD: { from: string; to: string; threshold: number; rate: number }[] = [
-  { from: 'F1-B-living', to: 'F1-stairs-B', threshold: 0.75, rate: 0.12 },
-  { from: 'F1-B-living', to: 'F1-B-hall', threshold: 0.95, rate: 0.06 },
-  { from: 'F1-B-living', to: 'F1-corridor-E', threshold: 0.8, rate: 0.11 },
-  { from: 'F1-corridor-E', to: 'F1-lobby-B', threshold: 0.7, rate: 0.07 },
-];
+export type FireOrigin = 'ground' | 'upper';
+
+interface FirePlan {
+  zone: string;
+  level: number;
+  rate: number;
+  /** Fire spreads from one zone to a connected one once the first burns hard enough. */
+  spread: { from: string; to: string; threshold: number; rate: number }[];
+}
+
+/** `ground` starts in Apartment B on floor 1. `upper` starts in Apartment A on floor 2. */
+const FIRES: Record<FireOrigin, FirePlan> = {
+  ground: {
+    zone: 'F1-B-living', level: 0.12, rate: 0.055,
+    spread: [
+      { from: 'F1-B-living', to: 'F1-stairs-B', threshold: 0.75, rate: 0.12 },
+      { from: 'F1-B-living', to: 'F1-B-hall', threshold: 0.95, rate: 0.06 },
+      { from: 'F1-B-living', to: 'F1-corridor-E', threshold: 0.8, rate: 0.11 },
+      { from: 'F1-corridor-E', to: 'F1-lobby-B', threshold: 0.7, rate: 0.07 },
+    ],
+  },
+  upper: {
+    zone: 'F2-A-living', level: 0.12, rate: 0.055,
+    spread: [
+      { from: 'F2-A-living', to: 'F2-stairs-A', threshold: 0.75, rate: 0.12 },
+      { from: 'F2-A-living', to: 'F2-A-hall', threshold: 0.95, rate: 0.06 },
+      { from: 'F2-A-living', to: 'F2-corridor-W', threshold: 0.8, rate: 0.11 },
+      { from: 'F2-corridor-W', to: 'F2-lobby-A', threshold: 0.7, rate: 0.07 },
+    ],
+  },
+};
 
 const SMOKE_RATE = 0.075;
 const SMOKE_CEILING = 0.8;
@@ -78,7 +101,7 @@ export class HazardModel {
   private ignited = new Map<string, number>();
 
   /** `pace` speeds up or slows down hazard development. Shaking always lasts the same time. */
-  constructor(readonly scenario: ScenarioId, readonly pace = 1) {
+  constructor(readonly scenario: ScenarioId, readonly pace = 1, readonly fireOrigin: FireOrigin = 'ground') {
     for (const r of ROOMS) this.zones[r.id] = { fire: 0, smoke: 0, damage: 0 };
   }
 
@@ -92,9 +115,10 @@ export class HazardModel {
 
   start(): HazardEvent[] {
     if (this.scenario === 'fire') {
-      this.zones[FIRE_ORIGIN.zone].fire = FIRE_ORIGIN.level;
-      this.ignited.set(FIRE_ORIGIN.zone, FIRE_ORIGIN.rate);
-      return [{ time: 0, text: `Fire detected in ${zoneLabel(FIRE_ORIGIN.zone)}`, blocked: [] }];
+      const { zone, level, rate } = FIRES[this.fireOrigin];
+      this.zones[zone].fire = level;
+      this.ignited.set(zone, rate);
+      return [{ time: 0, text: `Fire detected in ${zoneLabel(zone)}`, blocked: [] }];
     }
     this.shaking = true;
     return [{ time: 0, text: 'Earthquake shaking detected', blocked: [] }];
@@ -113,7 +137,7 @@ export class HazardModel {
 
   private updateFire(time: number, dt: number): HazardEvent[] {
     const events: HazardEvent[] = [];
-    for (const s of FIRE_SPREAD) {
+    for (const s of FIRES[this.fireOrigin].spread) {
       if (!this.ignited.has(s.to) && this.zones[s.from].fire >= s.threshold) {
         this.ignited.set(s.to, s.rate);
         events.push({ time, text: `Fire spread to ${zoneLabel(s.to)}`, blocked: [] });

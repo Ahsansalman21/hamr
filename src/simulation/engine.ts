@@ -1,6 +1,6 @@
 import { OCCUPANTS, type Side } from '../world/building';
 import { Agent, type Strategy, type World } from './agents';
-import { HazardModel, type HazardEvent, type ScenarioId } from './hazards';
+import { HazardModel, type FireOrigin, type HazardEvent, type ScenarioId } from './hazards';
 import { createIndicators, updateIndicators, type Indicator } from './lighting';
 import { createVariation } from './variation';
 
@@ -17,6 +17,8 @@ export interface SimulationOptions {
   strategy?: Strategy;
   /** Seed for varied walking speed, reaction time and hazard pace. Null runs the scripted scenario. */
   seed?: number | null;
+  /** Where the fire scenario starts. Ignored in the earthquake. */
+  fireOrigin?: FireOrigin;
 }
 
 export interface Results {
@@ -37,6 +39,7 @@ export class Simulation {
   scenario: ScenarioId;
   strategy: Strategy;
   seed: number | null;
+  fireOrigin: FireOrigin;
   status: Status = 'ready';
   time = 0;
   agents: Agent[] = [];
@@ -54,6 +57,7 @@ export class Simulation {
     this.scenario = scenario;
     this.strategy = options.strategy ?? 'utility';
     this.seed = options.seed ?? null;
+    this.fireOrigin = options.fireOrigin ?? 'ground';
     this.reset();
   }
 
@@ -63,7 +67,7 @@ export class Simulation {
     this.time = 0;
     const variation = createVariation(OCCUPANTS, this.seed);
     this.agents = variation.occupants.map((o) => new Agent(o, this.strategy));
-    this.hazards = new HazardModel(scenario, variation.pace);
+    this.hazards = new HazardModel(scenario, variation.pace, this.fireOrigin);
     this.indicators = createIndicators();
     this.events = [];
     this.lightsAt = 0;
@@ -77,6 +81,7 @@ export class Simulation {
   configure(options: SimulationOptions) {
     if (options.strategy !== undefined) this.strategy = options.strategy;
     if (options.seed !== undefined) this.seed = options.seed;
+    if (options.fireOrigin !== undefined) this.fireOrigin = options.fireOrigin;
     this.reset();
   }
 

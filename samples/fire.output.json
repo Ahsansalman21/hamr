@@ -2,7 +2,8 @@
  "input": {
   "scenario": "fire",
   "strategy": "utility",
-  "seed": null
+  "seed": null,
+  "fireOrigin": "ground"
  },
  "results": {
   "total": 10,
