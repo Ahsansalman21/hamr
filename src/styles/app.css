@@ -52,6 +52,18 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 .field select:hover { border-color: #545c6c; }
 
+.conditions { position: relative; }
+.conditions summary { list-style: none; cursor: pointer; }
+.conditions summary::-webkit-details-marker { display: none; }
+.conditions .changed { width: 7px; height: 7px; border-radius: 50%; background: var(--warning); }
+.conditions-panel {
+  position: absolute; z-index: 20; top: calc(100% + 8px); left: 0; display: grid; gap: 10px; width: 300px; padding: 12px;
+  border: 1px solid var(--border); border-radius: 6px; background: var(--panel); box-shadow: 0 12px 32px rgb(0 0 0 / 0.5);
+}
+.conditions-panel .field { justify-content: space-between; }
+.conditions-panel select { width: 140px; }
+.conditions-panel select:disabled { opacity: 0.45; }
+
 /* Header */
 .header { display: flex; align-items: center; gap: 20px; padding: 8px 12px; }
 .brand { display: flex; align-items: center; gap: 10px; }
@@ -174,7 +186,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .results dl div { display: flex; justify-content: space-between; padding: 6px 0; border-top: 1px solid var(--border); }
 .results dt { color: var(--muted); }
 .results dd { font: 600 14px var(--mono); }
-.results dd.words { font-family: inherit; font-weight: 500; font-size: 13px; }
+.results dd.words { font-family: inherit; font-weight: 500; font-size: 13px; padding-left: 24px; text-align: right; }
 .exits { display: grid; gap: 6px; }
 .exits li { display: grid; grid-template-columns: 48px 1fr 20px; align-items: center; gap: 10px; }
 .exits .bar { height: 6px; }
@@ -190,6 +202,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @media (max-width: 940px) {
   .app { height: auto; min-height: 100dvh; }
   .header, .bottom { flex-wrap: wrap; }
+  .header { position: relative; }
+  .conditions { position: static; }
+  .conditions-panel { left: 12px; right: 12px; width: auto; max-width: 340px; margin-left: auto; }
   .status { order: 5; flex-basis: 100%; }
   .main { grid-template-columns: minmax(0, 1fr); }
   .viewport { height: 62vh; }

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import type { Simulation } from '../simulation/engine';
+import { conditionsText } from './Conditions';
 import { STRATEGIES } from './Header';
 import { clock } from './format';
 
@@ -19,6 +20,7 @@ export function ResultsModal({ sim, onReplay, onScenario, onClose }: Props) {
       </p>
       <dl>
         <div><dt>Routing method</dt><dd className="words">{STRATEGIES.find((s) => s.id === sim.strategy)!.label}</dd></div>
+        <div><dt>Conditions</dt><dd className="words">{conditionsText(sim)}</dd></div>
         <div><dt>Total occupants</dt><dd>{r.total}</dd></div>
         <div><dt>Successfully evacuated</dt><dd>{r.evacuated}</dd></div>
         <div><dt>Requiring assistance</dt><dd>{r.assistance}</dd></div>
