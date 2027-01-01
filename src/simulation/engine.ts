@@ -19,6 +19,8 @@ export interface SimulationOptions {
   seed?: number | null;
   /** Where the fire scenario starts. Ignored in the earthquake. */
   fireOrigin?: FireOrigin;
+  /** Most occupants allowed on one staircase at once. Null means no limit. */
+  stairCapacity?: number | null;
 }
 
 export interface Results {
@@ -40,6 +42,7 @@ export class Simulation {
   strategy: Strategy;
   seed: number | null;
   fireOrigin: FireOrigin;
+  stairCapacity: number | null;
   status: Status = 'ready';
   time = 0;
   agents: Agent[] = [];
@@ -58,6 +61,7 @@ export class Simulation {
     this.strategy = options.strategy ?? 'utility';
     this.seed = options.seed ?? null;
     this.fireOrigin = options.fireOrigin ?? 'ground';
+    this.stairCapacity = options.stairCapacity ?? null;
     this.reset();
   }
 
@@ -82,6 +86,7 @@ export class Simulation {
     if (options.strategy !== undefined) this.strategy = options.strategy;
     if (options.seed !== undefined) this.seed = options.seed;
     if (options.fireOrigin !== undefined) this.fireOrigin = options.fireOrigin;
+    if (options.stairCapacity !== undefined) this.stairCapacity = options.stairCapacity;
     this.reset();
   }
 
@@ -150,6 +155,9 @@ export class Simulation {
         const set = users.get(edge);
         return set ? set.size - (set.has(except) ? 1 : 0) : 0;
       },
+      // Read live, because occupants earlier in this step may already have stepped on.
+      canEnter: (edge, agent) => this.stairCapacity === null
+        || this.agents.filter((a) => a.id !== agent && a.onEdge && a.currentEdge === edge).length < this.stairCapacity,
     };
   }
 

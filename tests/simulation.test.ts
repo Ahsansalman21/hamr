@@ -45,6 +45,31 @@ describe('fire scenario', () => {
   });
 });
 
+describe('stair capacity', () => {
+  const crowding = (stairCapacity: number | null) => {
+    const sim = new Simulation('earthquake', { stairCapacity });
+    sim.start();
+    let peak = 0;
+    while (sim.status === 'running' && sim.time < 300) {
+      sim.step();
+      const on = sim.agents.filter((a) => a.onEdge && a.currentEdge === 'F2-stair-B~F1-stair-B').length;
+      peak = Math.max(peak, on);
+    }
+    return { sim, peak };
+  };
+
+  it('never lets more than the limit onto a staircase, and everyone still gets out', () => {
+    const free = crowding(null);
+    expect(free.peak).toBeGreaterThan(1);
+    const limited = crowding(1);
+    expect(limited.peak).toBe(1);
+    expect(limited.sim.status).toBe('finished');
+    expect(limited.sim.results.evacuated).toBe(free.sim.results.evacuated);
+    expect(limited.sim.results.evacuationTime).toBeGreaterThan(free.sim.results.evacuationTime);
+    expect(limited.sim.agents.some((a) => a.log.some((l) => l.text.startsWith('Waiting for space')))).toBe(true);
+  });
+});
+
 describe('upper floor fire', () => {
   it('blocks Staircase A, sends nobody down it afterwards and accounts for everyone', () => {
     const sim = new Simulation('fire', { fireOrigin: 'upper' });

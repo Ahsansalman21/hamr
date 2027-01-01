@@ -44,6 +44,8 @@ export interface World {
   hazards: HazardModel;
   /** Number of other occupants using or heading for an edge. */
   load: (edgeId: string, exceptAgent: string) => number;
+  /** False while a staircase is at its capacity. */
+  canEnter: (edgeId: string, agent: string) => boolean;
 }
 
 const pct = (v: number) => v.toFixed(2);
@@ -85,6 +87,8 @@ export class Agent {
   private queue: string[] = [];
   /** True while backing out of an edge that became blocked underfoot. */
   private escaping = false;
+  /** True while held at a full staircase. */
+  private waiting = false;
   private stateSince = 0;
   private nextReview = 0;
   private knownVersion = 0;
@@ -106,6 +110,8 @@ export class Agent {
     this.room = roomAt(n.floor, n)!.id;
   }
 
+  /** True while between the two ends of an edge, not standing at a node. */
+  get onEdge(): boolean { return this.to !== null && this.along > 0; }
   get active(): boolean { return this.state !== 'Evacuated' && this.state !== 'Assistance required'; }
   get selectedCandidate(): Candidate | null { return this.candidates.find((c) => c.key === this.selected) ?? null; }
   get currentEdge(): string | null { return this.to ? edgeBetween(this.from, this.to) : null; }
@@ -390,6 +396,13 @@ export class Agent {
     let time = dt;
     while (time > 0 && this.to) {
       const edge = EDGES[this.currentEdge!];
+      if (this.along === 0 && edge.staircase && !world.canEnter(edge.id, this.id)) {
+        if (!this.waiting) this.say(world.time, `Waiting for space on Staircase ${edge.staircase}`, 'warn');
+        this.waiting = true;
+        this.queuedSeconds += time;
+        break;
+      }
+      this.waiting = false;
       const base = edge.duration !== null
         ? (edge.length / edge.duration) * (this.speed / REFERENCE_SPEED) : this.speed;
       const smoke = world.hazards.zones[this.room]?.smoke ?? 0;

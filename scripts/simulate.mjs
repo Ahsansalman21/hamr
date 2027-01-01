@@ -7,18 +7,25 @@ import { withModules } from './load.mjs';
 const args = process.argv.slice(2);
 const flag = (name) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : undefined; };
 const file = args[0] && !args[0].startsWith('--') ? JSON.parse(await readFile(args[0], 'utf8')) : {};
-const seed = flag('seed') ?? file.seed ?? null;
+/** A whole number of at least `min`, or null when not given. */
+const whole = (name, min = 1) => {
+  const value = flag(name) ?? file[name] ?? null;
+  if (value === null) return null;
+  if (Number.isInteger(Number(value)) && Number(value) >= min) return Number(value);
+  console.error(`${name} must be a whole number of at least ${min}`);
+  process.exit(1);
+};
 const input = {
   scenario: flag('scenario') ?? file.scenario ?? 'fire',
   strategy: flag('strategy') ?? file.strategy ?? 'utility',
-  seed: seed === null ? null : Number(seed),
+  seed: whole('seed', 0),
   fireOrigin: flag('fireOrigin') ?? file.fireOrigin ?? 'ground',
+  stairCapacity: whole('stairCapacity'),
 };
 const allowed = { scenario: ['fire', 'earthquake'], strategy: ['utility', 'shortest', 'fixed'], fireOrigin: ['ground', 'upper'] };
 for (const [key, values] of Object.entries(allowed)) {
   if (!values.includes(input[key])) { console.error(`${key} must be one of: ${values.join(', ')}`); process.exit(1); }
 }
-if (input.seed !== null && !Number.isInteger(input.seed)) { console.error('seed must be a whole number'); process.exit(1); }
 
 const round = (v) => (v === null ? null : Math.round(v * 100) / 100);
 const output = await withModules(['/src/simulation/engine.ts'], ({ Simulation }) => {
