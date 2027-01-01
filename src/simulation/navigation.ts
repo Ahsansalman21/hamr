@@ -3,9 +3,11 @@ import { ADJACENCY, EDGES, NODES } from '../world/building';
 /** A place to start searching from, with the distance already needed to reach it. */
 export interface Anchor { node: string; cost: number }
 
-export interface PathResult { nodes: string[]; edges: string[]; distance: number }
+export interface PathResult { nodes: string[]; edges: string[]; distance: number; /** Nodes expanded before the goal was reached. */ explored: number }
 
 export interface PathOptions {
+  /** Set false for uniform-cost search (Dijkstra), which has no heuristic. Default true. */
+  heuristic?: boolean;
   /** Return true when an edge must not be used. */
   avoid?: (edgeId: string) => boolean;
   /** Multiplier on edge length. Must be at least 1 to keep the heuristic admissible. */
@@ -40,7 +42,7 @@ export function findPath(start: string | Anchor[], goal: string, options: PathOp
     let current = '';
     let best = Infinity;
     for (const id of open) {
-      const f = cost.get(id)! + planar(id, goal);
+      const f = cost.get(id)! + (options.heuristic === false ? 0 : planar(id, goal));
       if (f < best) { best = f; current = id; }
     }
     if (current === goal) {
@@ -53,7 +55,7 @@ export function findPath(start: string | Anchor[], goal: string, options: PathOp
         step = cameFrom.get(step.node);
       }
       const lead = anchors.filter((a) => a.node === nodes[0]).reduce((m, a) => Math.min(m, a.cost), Infinity);
-      return { nodes, edges, distance: lead + edges.reduce((sum, e) => sum + EDGES[e].length, 0) };
+      return { nodes, edges, distance: lead + edges.reduce((sum, e) => sum + EDGES[e].length, 0), explored: closed.size };
     }
     open.delete(current);
     closed.add(current);

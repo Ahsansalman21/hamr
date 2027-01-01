@@ -294,7 +294,7 @@ export class Agent {
       const baseline = this.from === this.start && !this.to
         ? BASELINE_ROUTES[this.start].find((r) => r.side === side) : undefined;
       const path = baseline
-        ? { nodes: [...baseline.nodes], edges: [...baseline.edges], distance: baseline.distance }
+        ? { nodes: [...baseline.nodes], edges: [...baseline.edges], distance: baseline.distance, explored: 0 }
         : plannedPath(anchors, side);
       if (!path) continue;
       const c = build(side, `Route ${side}`, side, path);
