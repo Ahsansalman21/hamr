@@ -21,6 +21,8 @@ export interface SimulationOptions {
   fireOrigin?: FireOrigin;
   /** Most occupants allowed on one staircase at once. Null means no limit. */
   stairCapacity?: number | null;
+  /** Seconds before the controller's blockage reports arrive. Occupants nearby still see them at once. */
+  reportDelay?: number;
 }
 
 export interface Results {
@@ -43,6 +45,7 @@ export class Simulation {
   seed: number | null;
   fireOrigin: FireOrigin;
   stairCapacity: number | null;
+  reportDelay: number;
   status: Status = 'ready';
   time = 0;
   agents: Agent[] = [];
@@ -62,6 +65,7 @@ export class Simulation {
     this.seed = options.seed ?? null;
     this.fireOrigin = options.fireOrigin ?? 'ground';
     this.stairCapacity = options.stairCapacity ?? null;
+    this.reportDelay = options.reportDelay ?? 0;
     this.reset();
   }
 
@@ -87,6 +91,7 @@ export class Simulation {
     if (options.seed !== undefined) this.seed = options.seed;
     if (options.fireOrigin !== undefined) this.fireOrigin = options.fireOrigin;
     if (options.stairCapacity !== undefined) this.stairCapacity = options.stairCapacity;
+    if (options.reportDelay !== undefined) this.reportDelay = options.reportDelay;
     this.reset();
   }
 
@@ -151,6 +156,7 @@ export class Simulation {
     return {
       time: this.time,
       hazards: this.hazards,
+      reportDelay: this.reportDelay,
       load: (edge, except) => {
         const set = users.get(edge);
         return set ? set.size - (set.has(except) ? 1 : 0) : 0;

@@ -70,6 +70,40 @@ describe('stair capacity', () => {
   });
 });
 
+describe('delayed reports', () => {
+  it.each(['fire', 'earthquake'] as const)('never lets an occupant enter a blocked edge in the %s', (scenario) => {
+    for (const reportDelay of [0, 5, 1000]) {
+      const sim = new Simulation(scenario, { reportDelay });
+      sim.start();
+      const edge = new Map<string, string | null>();
+      while (sim.status === 'running' && sim.time < 300) {
+        const before = new Set(sim.hazards.blocked.keys());
+        sim.step();
+        for (const a of sim.agents) {
+          const now = a.onEdge ? a.currentEdge : null;
+          if (now && now !== edge.get(a.id) && before.has(now)) throw new Error(`${a.id} entered ${now} at ${sim.time}`);
+          edge.set(a.id, now);
+        }
+      }
+      expect(sim.status).toBe('finished');
+    }
+  });
+
+  it('makes distant occupants learn of a blockage later', () => {
+    const learned = (reportDelay: number) => {
+      const sim = new Simulation('fire', { reportDelay });
+      sim.start();
+      while (sim.status === 'running') {
+        sim.step();
+        const a = sim.agents.find((x) => x.id === 'A06')!;
+        if (a.known.has('F2-stair-B~F1-stair-B')) return sim.time;
+      }
+      return Infinity;
+    };
+    expect(learned(10)).toBeGreaterThan(learned(0));
+  });
+});
+
 describe('upper floor fire', () => {
   it('blocks Staircase A, sends nobody down it afterwards and accounts for everyone', () => {
     const sim = new Simulation('fire', { fireOrigin: 'upper' });

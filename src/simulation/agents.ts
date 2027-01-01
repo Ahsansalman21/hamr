@@ -44,6 +44,8 @@ export interface World {
   hazards: HazardModel;
   /** Number of other occupants using or heading for an edge. */
   load: (edgeId: string, exceptAgent: string) => number;
+  /** Seconds before a blockage reported by the controller reaches occupants who cannot see it. */
+  reportDelay: number;
   /** False while a staircase is at its capacity. */
   canEnter: (edgeId: string, agent: string) => boolean;
 }
@@ -91,7 +93,11 @@ export class Agent {
   private waiting = false;
   private stateSince = 0;
   private nextReview = 0;
-  private knownVersion = 0;
+  /** Blocked edges this occupant knows about, from its own senses or the controller. */
+  readonly known = new Map<string, string>();
+  private knownBlocked = (edge: string) => this.known.has(edge);
+  /** Size of `known` when the route was last checked. Blockages never clear. */
+  private checked = 0;
   /** Hazard on each remaining segment when the route was last evaluated. */
   private evaluatedHazard = new Map<string, number>();
   private knownHazards = new Set<string>();
@@ -184,8 +190,8 @@ export class Agent {
         if (this.review(world)) this.walk(world, dt, speedFactor);
         break;
       case 'Assistance required':
-        // Availability can only have changed if the controller reports a new set of blocked edges.
-        if (this.knownVersion !== world.hazards.version) this.evaluate(world, 'periodic');
+        // Availability can only have changed if this occupant has learned of another blocked edge.
+        if (this.checked !== this.known.size) this.evaluate(world, 'periodic');
         break;
     }
   }
@@ -216,7 +222,12 @@ export class Agent {
         this.say(world.time, `${kind} observed in ${name}, level ${pct(level)}`, 'warn');
       }
     }
-    for (const reason of new Set(world.hazards.blocked.values())) {
+    for (const [edge, reason] of world.hazards.blocked) {
+      if (this.known.has(edge)) continue;
+      const reported = world.time >= world.hazards.blockedAt.get(edge)! + world.reportDelay;
+      if (reported || EDGES[edge].zones.some((z) => near.has(z))) this.known.set(edge, reason);
+    }
+    for (const reason of new Set(this.known.values())) {
       seen.push({ text: `Blocked: ${reason}`, level: 1, source: 'controller' });
     }
     // Direct sensing first, strongest first, then controller broadcasts.
@@ -227,12 +238,12 @@ export class Agent {
   /** Decide whether the active route still holds. Returns false when movement must stop. */
   private review(world: World): boolean {
     const { hazards, time } = world;
-    if (this.knownVersion !== hazards.version) {
-      this.knownVersion = hazards.version;
+    if (this.checked !== this.known.size) {
+      this.checked = this.known.size;
       const ahead = this.escaping ? this.remainingEdges.slice(1) : this.remainingEdges;
-      const blockedEdge = ahead.find(hazards.isBlocked);
+      const blockedEdge = ahead.find(this.knownBlocked);
       if (blockedEdge) {
-        this.say(time, `Active route blocked: ${hazards.blocked.get(blockedEdge)}`, 'bad');
+        this.say(time, `Active route blocked: ${this.known.get(blockedEdge)}`, 'bad');
         this.recalculations++;
         this.setState('Rerouting', time);
         return false;
@@ -258,13 +269,13 @@ export class Agent {
     return this.state === 'Evacuating';
   }
 
-  private anchors(hazards: HazardModel): Anchor[] {
+  private anchors(): Anchor[] {
     const e = this.currentEdge;
     if (!e || !this.to) return [{ node: this.from, cost: 0 }];
     const back = { node: this.from, cost: this.along };
     const ahead = { node: this.to, cost: EDGES[e].length - this.along };
     // A blocked edge can be left the way the occupant came, never crossed.
-    if (hazards.isBlocked(e)) return this.escaping ? [ahead] : [back];
+    if (this.knownBlocked(e)) return this.escaping ? [ahead] : [back];
     return [ahead, back];
   }
 
@@ -277,8 +288,8 @@ export class Agent {
   /** Build candidates, reject infeasible ones, score the rest and choose. */
   evaluate(world: World, cause: 'initial' | 'triggered' | 'periodic') {
     const { hazards, time } = world;
-    const anchors = this.anchors(hazards);
-    this.knownVersion = hazards.version;
+    const anchors = this.anchors();
+    this.checked = this.known.size;
     this.nextReview = time + PERIOD;
 
     const lead = (path: PathResult): string[] => {
@@ -304,13 +315,13 @@ export class Agent {
         : plannedPath(anchors, side);
       if (!path) continue;
       const c = build(side, `Route ${side}`, side, path);
-      const blockedEdge = path.edges.find(hazards.isBlocked);
-      if (blockedEdge) c.rejected = hazards.blocked.get(blockedEdge)!;
+      const blockedEdge = path.edges.find(this.knownBlocked);
+      if (blockedEdge) c.rejected = this.known.get(blockedEdge)!;
       candidates.push(c);
     }
     for (const planned of this.strategy === 'fixed' ? [] : candidates.filter((c) => c.rejected)) {
       const detour = findPath(anchors, SAFE_NODE[planned.exit], {
-        avoid: hazards.isBlocked,
+        avoid: this.knownBlocked,
         weight: this.strategy !== 'utility' ? undefined : (e) => 1 + 2 * Math.max(...EDGES[e].zones.map(hazards.level)),
       });
       if (detour) candidates.push(build(`${planned.exit}-alt`, `Route ${planned.exit}2`, planned.exit, detour));
@@ -372,18 +383,18 @@ export class Agent {
     }
     this.selected = choice.key;
     this.destination = choice.nodes[choice.nodes.length - 1];
-    this.follow(choice, hazards);
+    this.follow(choice);
     this.evaluatedHazard = new Map(this.remainingEdges.map((e) => [e, edgeHazard(e, hazards.level)]));
     if (this.state !== 'Evacuating') this.setState('Evacuating', time);
   }
 
-  private follow(route: Candidate, hazards: HazardModel) {
+  private follow(route: Candidate) {
     const [first, ...rest] = route.nodes;
     if (!this.to) {
       this.to = rest.shift() ?? null;
     } else if (first !== this.to) {
       // Turn around on the current edge.
-      this.escaping = hazards.isBlocked(this.currentEdge!);
+      this.escaping = this.knownBlocked(this.currentEdge!);
       this.along = EDGES[this.currentEdge!].length - this.along;
       const back = this.from;
       this.from = this.to;

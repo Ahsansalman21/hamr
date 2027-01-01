@@ -21,6 +21,7 @@ const input = {
   seed: whole('seed', 0),
   fireOrigin: flag('fireOrigin') ?? file.fireOrigin ?? 'ground',
   stairCapacity: whole('stairCapacity'),
+  reportDelay: whole('reportDelay', 0) ?? 0,
 };
 const allowed = { scenario: ['fire', 'earthquake'], strategy: ['utility', 'shortest', 'fixed'], fireOrigin: ['ground', 'upper'] };
 for (const [key, values] of Object.entries(allowed)) {

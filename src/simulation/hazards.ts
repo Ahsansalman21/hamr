@@ -95,6 +95,8 @@ export class HazardModel {
   readonly debris: Debris[] = [];
   /** Blocked edge id to the reason it is blocked. */
   readonly blocked = new Map<string, string>();
+  /** Blocked edge id to the time it became blocked. */
+  readonly blockedAt = new Map<string, number>();
   /** Increases whenever the set of blocked edges changes. */
   version = 0;
   shaking = false;
@@ -128,9 +130,9 @@ export class HazardModel {
     return this.scenario === 'fire' ? this.updateFire(time, dt) : this.updateEarthquake(time);
   }
 
-  private block(edges: string[], reason: string): string[] {
+  private block(edges: string[], reason: string, time: number): string[] {
     const fresh = edges.filter((e) => !this.blocked.has(e));
-    fresh.forEach((e) => this.blocked.set(e, reason));
+    fresh.forEach((e) => { this.blocked.set(e, reason); this.blockedAt.set(e, time); });
     if (fresh.length) this.version++;
     return fresh;
   }
@@ -150,7 +152,7 @@ export class HazardModel {
       z.smoke = Math.max(z.smoke, Math.min(1, z.fire * 1.15));
       if (before < FIRE_BLOCK_LEVEL && z.fire >= FIRE_BLOCK_LEVEL) {
         const edges = Object.values(EDGES).filter((e) => e.core.includes(zone)).map((e) => e.id);
-        const blocked = this.block(edges, `fire in ${zoneLabel(zone)}`);
+        const blocked = this.block(edges, `fire in ${zoneLabel(zone)}`, time);
         events.push({ time, text: `${zoneLabel(zone)} impassable due to fire`, blocked });
       }
     }
@@ -179,7 +181,7 @@ export class HazardModel {
       for (const [zone, damage] of Object.entries(DAMAGE[d.id])) {
         this.zones[zone].damage = Math.max(this.zones[zone].damage, damage);
       }
-      const blocked = this.block(d.edges, d.label);
+      const blocked = this.block(d.edges, d.label, time);
       events.push({ time, text: `Blocked: ${d.label}`, blocked });
     }
     return events;
