@@ -65,9 +65,9 @@ export function measure(scenario: ScenarioId, strategy: Strategy, seed: number |
   return {
     scenario, strategy, seed,
     evacuated: r.evacuated, assistance: r.assistance, totalTime: r.evacuationTime,
-    meanTime: out.length ? out.reduce((t, a) => t + a.evacuatedAt!, 0) / out.length : 0,
+    meanTime: r.meanTime,
     meanDose: dose / sim.agents.length, peakHazard,
-    queueSeconds: sim.agents.reduce((t, a) => t + a.queuedSeconds, 0), peakCrowd,
+    queueSeconds: r.queuedSeconds, peakCrowd,
     recalculations: r.recalculations, routeChanges: r.routeChanges, blockages,
     blockedOccupants: blocked.size,
     blockedAndEvacuated: out.filter((a) => blocked.has(a.id)).length,

@@ -24,6 +24,10 @@ export interface Results {
   evacuated: number;
   assistance: number;
   evacuationTime: number;
+  /** Mean seconds to safety over evacuees, 0 if nobody got out. */
+  meanTime: number;
+  /** Total seconds occupants spent slowed down behind someone else. */
+  queuedSeconds: number;
   recalculations: number;
   routeChanges: number;
   exits: Record<Side, number>;
@@ -168,6 +172,8 @@ export class Simulation {
       evacuated: evacuated.length,
       assistance: this.agents.filter((a) => a.state === 'Assistance required').length,
       evacuationTime: evacuated.reduce((t, a) => Math.max(t, a.evacuatedAt!), 0),
+      meanTime: evacuated.length ? evacuated.reduce((t, a) => t + a.evacuatedAt!, 0) / evacuated.length : 0,
+      queuedSeconds: this.agents.reduce((t, a) => t + a.queuedSeconds, 0),
       recalculations: this.agents.reduce((n, a) => n + a.recalculations, 0),
       routeChanges: this.agents.reduce((n, a) => n + a.routeChanges, 0),
       exits: {

@@ -26,7 +26,7 @@ const output = await withModules(['/src/simulation/engine.ts'], ({ Simulation })
   while (sim.status === 'running' && sim.time < 300) sim.step();
   return {
     input,
-    results: { ...sim.results, evacuationTime: round(sim.results.evacuationTime) },
+    results: { ...sim.results, evacuationTime: round(sim.results.evacuationTime), meanTime: round(sim.results.meanTime), queuedSeconds: round(sim.results.queuedSeconds) },
     events: sim.events.map((e) => ({ time: round(e.time), text: e.text })),
     occupants: sim.agents.map((a) => ({
       id: a.id, start: a.start, speed: round(a.speed), state: a.state, exit: a.exitUsed, evacuatedAt: round(a.evacuatedAt),

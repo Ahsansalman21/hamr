@@ -9,6 +9,8 @@
   "evacuated": 10,
   "assistance": 0,
   "evacuationTime": 45.37,
+  "meanTime": 32.33,
+  "queuedSeconds": 3.3,
   "recalculations": 13,
   "routeChanges": 3,
   "exits": {

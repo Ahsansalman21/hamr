@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import type { Simulation } from '../simulation/engine';
+import { STRATEGIES } from './Header';
 import { clock } from './format';
 
 interface Props { sim: Simulation; onReplay: () => void; onScenario: () => void; onClose: () => void }
@@ -17,10 +18,13 @@ export function ResultsModal({ sim, onReplay, onScenario, onClose }: Props) {
         {r.assistance > 0 && <span>, {r.assistance} requiring assistance</span>}
       </p>
       <dl>
+        <div><dt>Routing method</dt><dd className="words">{STRATEGIES.find((s) => s.id === sim.strategy)!.label}</dd></div>
         <div><dt>Total occupants</dt><dd>{r.total}</dd></div>
         <div><dt>Successfully evacuated</dt><dd>{r.evacuated}</dd></div>
         <div><dt>Requiring assistance</dt><dd>{r.assistance}</dd></div>
         <div><dt>Total evacuation time</dt><dd>{clock(r.evacuationTime)}</dd></div>
+        <div><dt>Average time to safety</dt><dd>{r.evacuated ? `${r.meanTime.toFixed(1)} s` : 'n/a'}</dd></div>
+        <div><dt>Time lost queueing, all occupants</dt><dd>{r.queuedSeconds.toFixed(1)} s</dd></div>
         <div><dt>Route recalculations</dt><dd>{r.recalculations}</dd></div>
         <div><dt>Changes of route</dt><dd>{r.routeChanges}</dd></div>
       </dl>
