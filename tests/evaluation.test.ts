@@ -46,6 +46,19 @@ describe('routing baselines', () => {
     expect(seen.size).toBe(10);
   });
 
+  it('switches strategy from a clean start and keeps it after a reset', () => {
+    const sim = new Simulation('fire');
+    sim.start();
+    for (let i = 0; i < 300; i++) sim.step();
+    sim.configure({ strategy: 'fixed' });
+    expect([sim.status, sim.time]).toEqual(['ready', 0]);
+    sim.reset('earthquake');
+    expect(sim.agents.every((a) => a.strategy === 'fixed')).toBe(true);
+    sim.start();
+    while (sim.status === 'running') sim.step();
+    expect(sim.results.evacuated).toBe(measure('earthquake', 'fixed', null).evacuated);
+  });
+
   it('changes route only when blocked', () => {
     const m = measure('fire', 'shortest', null);
     expect(m.blockages).toBeGreaterThan(0);

@@ -31,8 +31,8 @@ export interface Results {
 
 export class Simulation {
   scenario: ScenarioId;
-  readonly strategy: Strategy;
-  readonly seed: number | null;
+  strategy: Strategy;
+  seed: number | null;
   status: Status = 'ready';
   time = 0;
   agents: Agent[] = [];
@@ -67,6 +67,13 @@ export class Simulation {
     this.settledAt = null;
     this.leftover = 0;
     this.epoch++;
+  }
+
+  /** Change run settings and return to the start. Settings not given keep their value. */
+  configure(options: SimulationOptions) {
+    if (options.strategy !== undefined) this.strategy = options.strategy;
+    if (options.seed !== undefined) this.seed = options.seed;
+    this.reset();
   }
 
   start() {

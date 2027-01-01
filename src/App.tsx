@@ -5,7 +5,7 @@ import { ResultsModal } from './components/ResultsModal';
 import { Sidebar } from './components/Sidebar';
 import { Viewport } from './components/Viewport';
 import { Camera } from './rendering/camera';
-import { Simulation } from './simulation/engine';
+import { Simulation, type SimulationOptions } from './simulation/engine';
 import type { ScenarioId } from './simulation/hazards';
 import type { FloorId } from './world/building';
 
@@ -36,8 +36,8 @@ export default function App() {
     const a = sim.agents.find((x) => x.id === id)!;
     camera.floor = a.floor;
   };
-  const reset = (scenario?: ScenarioId) => {
-    sim.reset(scenario);
+  const reset = (scenario?: ScenarioId, options?: SimulationOptions) => {
+    if (options) sim.configure(options); else sim.reset(scenario);
     lastStatus.current = sim.status;
     setShowResults(false);
     if (camera.mode === 'follow') camera.floor = sim.agents.find((a) => a.id === selected)!.floor;
@@ -66,7 +66,8 @@ export default function App() {
 
   return (
     <div className="app">
-      <Header sim={sim} scenarioRef={scenarioRef} onScenario={reset} onToggle={toggle} onReset={() => reset()} />
+      <Header sim={sim} scenarioRef={scenarioRef} onScenario={(s) => reset(s)}
+        onStrategy={(strategy) => reset(undefined, { strategy })} onToggle={toggle} onReset={() => reset()} />
       <main className="main">
         <Viewport sim={sim} camera={camera} selected={selected} speed={speed} onSelect={select}
           onFloor={setFloor} onFrame={onFrame} onCamera={refresh} />

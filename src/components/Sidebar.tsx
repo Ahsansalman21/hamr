@@ -120,7 +120,8 @@ export function Sidebar({ sim, agent, onSelect }: { sim: Simulation; agent: Agen
             ))}
           </ul>
         )}
-        <p className="formula">U = 0.50 S + 0.30 D + 0.20 C</p>
+        <p className="formula">{sim.strategy === 'utility'
+          ? 'U = 0.50 S + 0.30 D + 0.20 C' : 'Baseline: picks the shortest route and ignores these scores'}</p>
       </section>
 
       </div>

@@ -45,6 +45,13 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .segmented button:hover { color: var(--text); }
 .segmented button[aria-checked='true'] { background: #39404d; color: var(--text); }
 
+.field { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; white-space: nowrap; }
+.field select {
+  height: 32px; padding: 0 8px; border: 1px solid var(--border); border-radius: 5px;
+  background: var(--sunken); color: var(--text); font: inherit; font-weight: 500;
+}
+.field select:hover { border-color: #545c6c; }
+
 /* Header */
 .header { display: flex; align-items: center; gap: 20px; padding: 8px 12px; }
 .brand { display: flex; align-items: center; gap: 10px; }
