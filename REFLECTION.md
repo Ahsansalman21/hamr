@@ -8,14 +8,15 @@
 
 ## What the evaluation taught us
 
-- Replanning made the big difference. The utility function did not clearly beat shortest path with replanning.
+- Replanning made the big difference. The utility function did not clearly beat shortest path with replanning in the standard scenarios.
+- Conditions decide whether the utility function helps. It saved time when blocked-route reports were late, because it was already moving away from rising hazard.
 - A reasonable-looking formula still needs a baseline. Without one, 10 of 10 evacuated would have looked like proof that the scoring works.
 
 ## Limitations
 
 - One fixed building, ten occupants and two scenarios.
 - Hazard behaviour is synthetic and must not be used for real safety decisions.
-- Blocked routes are shared instantly and perfectly.
+- Blocked-route reports can be late, but are never wrong or lost, and hazard readings are always live.
 - Occupants do not panic, get injured or help each other.
 - Each occupant's two planned routes are almost equally long, so there is little for the utility function to choose between.
 - Safety uses current hazard levels and does not predict where fire will spread.
@@ -24,9 +25,9 @@
 
 - Predicting hazard along a route at the time the occupant would arrive.
 - Larger buildings with more exits and occupants, where congestion matters more.
-- Delayed, missing or wrong hazard reports.
-- Hard capacity limits on stairs and corridors.
-- A study of how sensitive results are to the utility weights.
+- Missing or wrong reports, and late hazard readings.
+- Capacity limits on corridors and doors, not only stairs.
+- Testing a safety-heavier weighting on buildings it was not chosen from.
 
 ## Individual reflections
 

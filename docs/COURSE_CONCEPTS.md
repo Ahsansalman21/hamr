@@ -9,7 +9,7 @@
 | **Actuators** | Walk, turn back, use stairs, stay in protective action, ask for assistance |
 | **Sensors** | Hazard levels in its own and connected zones, blocked routes from the controller, number of occupants on each route |
 
-The environment is multi-agent, dynamic and sequential. The scripted scenarios are deterministic. An optional seed varies speed, reaction and hazard timing between runs, but nothing is random within a run.
+The environment is multi-agent, dynamic and sequential. The scripted scenarios are deterministic. An optional seed varies speed, reaction and hazard timing between runs, but nothing is random within a run. With late reports the environment is also partially observable: an occupant may not yet know that a distant route is blocked.
 
 Observations shown in the sidebar are local to the occupant. Route scoring uses shared hazard levels for the whole route, so it assumes building sensors that report to everyone.
 
@@ -26,6 +26,16 @@ Observations shown in the sidebar are local to the occupant. Route scoring uses 
 - **Code:** `src/simulation/navigation.ts` (`findPath`), `src/world/routes.ts` (`plannedPath`)
 - **Evidence:** `tests/world.test.ts`, "finds the same distance as an exhaustive search"
 
+### A* compared with uninformed search
+
+| Search | Order of expansion | Mean nodes expanded | Mean distance |
+| --- | --- | --- | --- |
+| A* | g + h | 30.75 | 31.56 m |
+| Uniform-cost (Dijkstra) | g only, which is A* with h = 0 | 46.25 | 31.56 m |
+| Breadth-first | fewest segments | 44.60 | 31.56 m |
+
+All three found equally short routes here, and A* expanded about a third fewer nodes. Breadth-first search is not optimal in general, because it ignores segment length. This graph has few alternative paths, so it happened to match. See [SEARCH.md](../evaluation/SEARCH.md) and `tests/search.test.ts`.
+
 ## 3. Rational decisions with a utility function
 
 ```
@@ -36,6 +46,7 @@ The occupant picks the feasible route with the highest utility. It switches from
 
 - **Code:** `src/simulation/utility.ts`, `Agent.evaluate`
 - **Evidence:** `tests/utility.test.ts`, comparison in `evaluation/`
+- **How much the weights matter:** little in the earthquake, more in the fire. See [WEIGHTS.md](../evaluation/WEIGHTS.md)
 
 ## Supporting: rules and explanations
 

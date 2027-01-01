@@ -58,6 +58,7 @@ stateDiagram-v2
   Rerouting --> Assistance: no feasible route
   Evacuating --> Assistance: no feasible route on review
   Assistance --> Evacuating: a route opens
+  Evacuating --> Evacuating: waits at a full staircase
   Evacuating --> Evacuated: reaches safe zone
   Evacuated --> [*]
 ```

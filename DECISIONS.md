@@ -15,13 +15,17 @@ The reasons below come from the project specification and the code.
 | 9 | Exposure is half average, half worst segment | A short dangerous stretch is not averaged away | Average only | The 50/50 split is a judgement |
 | 10 | React and Canvas, no backend | Panels suit React, and Canvas draws many moving items well | SVG, a game engine | Canvas content needs separate accessible text |
 | 11 | Two baselines | `shortest` tests the utility function, `fixed` tests replanning | One baseline | More runs and a longer explanation |
-| 12 | Weights left alone after the evaluation | Tuning until HAMR won would make the test meaningless | Tune on the same scenarios | HAMR shows no clear gain over replanning shortest path |
+| 12 | Weights left alone after the evaluation | Tuning until HAMR won would make the test meaningless | Tune on the same scenarios | HAMR shows no clear gain over replanning shortest path in the standard scenarios |
+| 13 | Harder conditions are options, off by default | The original scenarios and results stay comparable | Change the scenarios themselves | More combinations than the tests can cover |
+| 14 | A full staircase makes people wait, it does not block the route | A queue clears, a fire does not | Treat a full staircase as blocked | Occupants do not predict the wait, they only see congestion |
+| 15 | Late reports delay blockages only, not hazard levels | Separates hearing that a route is closed from sensing smoke and heat | Delay everything | Favours HAMR, which uses hazard levels |
+| 16 | Weight sets were listed before the sensitivity runs | Shows how much weights matter without choosing the best-looking set | Search for the best weights | A safety-heavy mix did better in the fire, and the app does not use it |
 
 ## Scope compared with the A03 brief
 
 The brief suggests a campus map with capacity limits and uncertain travel times. HAMR differs:
 
 - **Map:** a two-storey residential building, not a campus.
-- **Capacity:** congestion scoring (8 other occupants gives a score of 0) and queueing, not a hard limit on each route.
-- **Uncertain travel times:** varied by seed in the evaluation. The app itself runs the scripted scenarios.
+- **Capacity:** congestion scoring (8 other occupants gives a score of 0) and queueing. Staircases can have a hard limit, which is off by default.
+- **Uncertain travel times:** varied by seed, in the evaluation and under Conditions in the app.
 - **Tools:** TypeScript and our own A*, not NetworkX, SimPy or OR-Tools.

@@ -16,6 +16,7 @@
 | Build | Claude built the application from that specification |
 | Verify | Automated tests, type checks, production build and browser checks |
 | Evaluate | Claude added two baselines and seeded runs after comparing the project with the course brief |
+| Extend | On 1 January 2027, Claude added the search comparison, routing and conditions controls, harder conditions, weight study and automatic test runs, one commit per feature. The team asked for more commits, and the features were chosen by Claude |
 | Document | Claude wrote the documents from the code and the measured results |
 
 ## Representative prompts
@@ -36,7 +37,8 @@ From the original specification:
 - Live scores are recalculated and compared with the formula.
 - Tests check at every step that occupants never cross walls and never select a blocked route.
 - Replays must match exactly after a reset.
-- The routing is compared with simpler baselines. This showed that the utility function gives no clear gain over shortest path with replanning, and we report that.
+- The routing is compared with simpler baselines. This showed that the utility function gives no clear gain over shortest path with replanning in the standard scenarios, and we report that.
+- GitHub Actions runs the tests and build on every push.
 
 ## Limitations of using AI here
 

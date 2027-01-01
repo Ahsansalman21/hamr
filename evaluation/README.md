@@ -10,7 +10,7 @@ Question: does HAMR's utility-based routing evacuate people better than shortest
 | `shortest` | Takes the shortest open route. Replans only when that route is blocked, to the shortest open one |
 | `fixed` | Commits to its shortest planned route and never replans. If the route is blocked, the occupant stops and needs assistance |
 
-All three use the same building, occupants, hazards and movement code. All receive the controller's blocked-route broadcasts.
+All three use the same building, occupants, hazards and movement code. All receive the controller's blocked-route broadcasts, without delay in this comparison.
 
 ## Runs
 
@@ -37,7 +37,17 @@ Numbers are from the 30 seeded runs in [RESULTS.md](RESULTS.md).
 - The controller tells everyone about blockages instantly, which also helps the baseline.
 - The current route is kept unless another leads by 0.05, so small safety gains do not cause a switch.
 
-We did not change the weights or scenarios after seeing these results. A larger building, more occupants and delayed information would be a stronger test of the utility function.
+We did not change the weights or scenarios after seeing these results. A larger building and more occupants would be a stronger test of the utility function.
+
+## Later studies
+
+| Study | Command | Finding |
+| --- | --- | --- |
+| [Search methods](SEARCH.md) | `evaluate:search` | A* found the same distances as Dijkstra and breadth-first search, with about a third fewer nodes expanded |
+| [Harder conditions](CONDITIONS.md) | `evaluate:conditions` | HAMR evacuated the same number of people as the replanning baseline, but finished 9.45 s sooner with late reports and 1.72 s sooner with the upstairs fire |
+| [Utility weights](WEIGHTS.md) | `evaluate:weights` | Weights barely matter in the earthquake. In the fire, a safety-heavy mix was 2.43 s faster with lower exposure. Safety alone was fast but raised exposure |
+
+With late reports, HAMR leaves a route as its hazard level rises, while the baseline walks on until it hears about or meets the blockage. HAMR can do this because hazard readings stay live when reports are late. We kept the specified weights, since choosing new ones from the same runs would not be a fair test.
 
 ## Reading the numbers carefully
 

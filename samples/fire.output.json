@@ -3,7 +3,9 @@
   "scenario": "fire",
   "strategy": "utility",
   "seed": null,
-  "fireOrigin": "ground"
+  "fireOrigin": "ground",
+  "stairCapacity": null,
+  "reportDelay": 0
  },
  "results": {
   "total": 10,

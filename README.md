@@ -19,7 +19,9 @@ In an emergency, the nearest exit is not always the safest, and a planned route 
 - Fire, smoke and earthquake debris that change which routes are open
 - Directional emergency lighting that follows the current safe routes
 - Follow camera, floor switching, playback speeds and a results summary
-- Repeatable evaluation against two baselines
+- A switch between HAMR and two shortest-path baselines
+- Optional harder conditions: a second fire location, varied speeds, limited staircases and late reports
+- Repeatable evaluation of routing, search methods, conditions and utility weights
 
 **Stack:** React, TypeScript, Vite, HTML Canvas and Vitest. `package.json` and `package-lock.json` list every dependency, the equivalent of `requirements.txt`. No environment variables are needed.
 
@@ -34,6 +36,9 @@ npm test           # simulation tests
 npm run build      # type check and production build into dist/
 npm run preview    # serve the production build
 npm run evaluate   # compare with the shortest-path baselines
+npm run evaluate:search       # compare A* with Dijkstra and breadth-first search
+npm run evaluate:conditions   # compare under harder conditions, about a minute
+npm run evaluate:weights      # vary the utility weights, about a minute
 npm run simulate -- --scenario fire --seed 7   # one run, printed as JSON
 ```
 
@@ -42,7 +47,8 @@ npm run simulate -- --scenario fire --seed 7   # one run, printed as JSON
 1. Choose **Fire** or **Earthquake**, then **Start simulation**.
 2. Click an occupant on the plan, or an ID in the sidebar, to see its observations, routes, scores and decision log.
 3. Turn on **Follow occupant** to track it across floors. Drag to pan, scroll to zoom, and use the frame button to reset the camera.
-4. Pause, reset or change speed (0.5x, 1x, 2x) from the bottom bar. A results summary opens when the scenario ends.
+4. Use **Routing** to replay the same emergency with a baseline, and **Conditions** to make it harder. Changing either resets the run. An amber dot means the conditions are not standard.
+5. Pause, reset or change speed (0.5x, 1x, 2x) from the bottom bar. A results summary opens when the scenario ends.
 
 Good occupants to watch:
 
@@ -59,7 +65,7 @@ HAMR uses rule-constrained, utility-based agents. Rules decide which actions are
 
 **1. Route knowledge.** The building model generates a weighted navigation graph. `world/routes.ts` precomputes two routes per starting location using A*, one to each exit. On floor 2 each uses a different staircase.
 
-**2. Observation.** Occupants sense hazards in their own zone and connected zones. The controller broadcasts blocked routes to everyone.
+**2. Observation.** Occupants sense hazards in their own zone and connected zones. The controller broadcasts blocked routes to everyone, at once by default or after a chosen delay.
 
 **3. Feasibility.** Any route with a blocked segment is rejected before scoring. A* then looks for a detour to the same exit.
 
@@ -98,9 +104,9 @@ Green follows the majority of occupants routed through that point. If there are 
 
 ## Scenarios
 
-Both are deterministic in the app, so every replay is identical. The evaluation can vary them with a seed.
+Both are deterministic, so every replay is identical. A numbered variation changes speeds, reactions and hazard pace, and repeats exactly too.
 
-**Fire.** Fire starts in the Apartment B living room on floor 1. It spreads to Staircase B, the east corridor, the Apartment B hallway and Exit lobby B. Smoke moves between connected rooms. A zone is impassable once its fire level reaches 0.50.
+**Fire.** Fire starts in the Apartment B living room on floor 1. It spreads to Staircase B, the east corridor, the Apartment B hallway and Exit lobby B. Smoke moves between connected rooms. A zone is impassable once its fire level reaches 0.50. Under **Conditions** it can start in the Apartment A living room on floor 2 instead, which cuts off Staircase A.
 
 **Earthquake.** Occupants take protective action during 7 seconds of shaking. Falling debris blocks Staircase A and the Apartment B living room doorway on floor 2. A delayed ceiling fall blocks the east corridor on floor 1 at 13.5 seconds, after evacuation has begun.
 
@@ -118,6 +124,8 @@ Mean over 30 seeded runs, with the same seeds for each strategy:
 *Shorter only because fewer people got out.
 
 Replanning made the difference. Utility scoring showed no clear gain over a shortest-path router that can also replan. The [evaluation notes](evaluation/README.md) explain why, and the [full results](evaluation/RESULTS.md) include congestion and hazard exposure.
+
+HAMR did gain time in two [harder conditions](evaluation/CONDITIONS.md), again over 30 seeds. It was 9.45 s faster (95% interval 7.12 to 11.79) when blocked-route reports came 10 s late, and 1.72 s faster (0.68 to 2.75) when fire started upstairs. It did not evacuate more people in either. The first gain depends on HAMR still receiving live hazard readings.
 
 ## Structure
 
@@ -140,7 +148,7 @@ evaluation/     metrics, method and results
 scripts/        command-line simulation and evaluation
 samples/        example inputs and outputs
 docs/           architecture and course concepts
-tests/          world, utility, simulation and baseline tests
+tests/          world, utility, search, simulation and baseline tests
 ```
 
 Rendering and navigation read the same building model. Rendering uses `requestAnimationFrame` and interpolates between simulation steps, so playback speed does not affect results.
@@ -149,9 +157,9 @@ Rendering and navigation read the same building model. Rendering uses `requestAn
 
 - Hazards are tracked per room or corridor section, not as a continuous field, and do not follow real fire or structural physics.
 - Occupants are not injured, do not panic and do not help each other. Smoke only slows them.
-- The controller shares blocked routes instantly and perfectly.
+- Blocked-route reports can be late but are never wrong or lost. Hazard readings used for scoring are always live.
 - Walking speeds, reaction times, hazard rates and utility weights are illustrative values, not calibrated ones.
-- There is one fixed building, ten occupants and two scenarios.
+- There is one fixed building, ten occupants, two scenarios and two fire locations.
 - Occupants walk along graph edges. Crowding is modelled by queueing and by the congestion score, not by physical collisions.
 
 ## Documents
